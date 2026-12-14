@@ -1,0 +1,6 @@
+KFGQPC Uthmanic Script HAFS (versi 0.09)
+Hak cipta (c) 2010 King Fahd Glorious Quran Printing Complex (KFGQPC), Madinah.
+
+Font ini boleh dipakai, disalin, dan disebarkan tanpa biaya sesuai lisensi yang tertanam
+di dalam berkas font (tabel "name", entri 13). Font TIDAK boleh dijual, diubah, diterjemahkan,
+atau direkayasa balik. Karena itu berkas .otf disertakan apa adanya, tanpa konversi format.

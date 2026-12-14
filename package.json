@@ -1,0 +1,29 @@
+{
+  "name": "inihadisnya",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lacak teks hadis ada di kitab apa — dari screenshot atau ketikan (Arab/Indonesia).",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "db:schema": "node scripts/schema.mjs",
+    "seed": "node scripts/seed.mjs",
+    "admin:create": "node scripts/create-admin.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "next": "^16.5.1",
+    "postgres": "^3.4.11",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2"
+  }
+}
