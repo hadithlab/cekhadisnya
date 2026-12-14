@@ -15,16 +15,26 @@ export default function ImportPanel({ onDone, compact }: { onDone?: () => void; 
   const load = () => api<{ books: B[] }>('/api/admin/import').then((d) => setBooks(d.books)).catch((e) => setDenied(e.message));
   useEffect(() => { load(); }, []);
 
+  // impor per potongan (±1.000 hadis), tiap potongan dicoba ulang sampai 3 kali
   const runOne = async (code: string) => {
-    setState((s) => ({ ...s, [code]: { st: 'run' } }));
-    try {
-      const r = await api<{ rows: number }>('/api/admin/import', { method: 'POST', body: { book: code } });
-      setState((s) => ({ ...s, [code]: { st: 'ok', msg: `${r.rows.toLocaleString('id-ID')} hadis` } }));
-      return true;
-    } catch (e) {
-      setState((s) => ({ ...s, [code]: { st: 'err', msg: (e as Error).message } }));
-      return false;
+    let part = 0, parts = 1, rows = 0;
+    while (part < parts) {
+      setState((s) => ({ ...s, [code]: { st: 'run', msg: parts > 1 ? `bagian ${part + 1} dari ${parts}` : '' } }));
+      let ok = false, lastErr = '';
+      for (let attempt = 1; attempt <= 3 && !ok; attempt++) {
+        try {
+          const r = await api<{ rows: number; parts: number }>('/api/admin/import', { method: 'POST', body: { book: code, part } });
+          parts = r.parts; rows += r.rows; ok = true;
+        } catch (e) {
+          lastErr = (e as Error).message;
+          if (attempt < 3) await new Promise((res) => setTimeout(res, 2000 * attempt));
+        }
+      }
+      if (!ok) { setState((s) => ({ ...s, [code]: { st: 'err', msg: lastErr } })); return false; }
+      part++;
     }
+    setState((s) => ({ ...s, [code]: { st: 'ok', msg: `${rows.toLocaleString('id-ID')} hadis` } }));
+    return true;
   };
   const runAll = async (onlyMissing: boolean) => {
     setBusy(true);
@@ -55,8 +65,8 @@ export default function ImportPanel({ onDone, compact }: { onDone?: () => void; 
           return (
             <tr key={b.code}>
               <td><b>{b.name}</b></td>
-              <td className="hint">{s?.st === 'run' ? 'Mengimpor…' : s?.st === 'ok' ? '✓ ' + s.msg : s?.st === 'err' ? '' : b.count ? `${b.count.toLocaleString('id-ID')} hadis${b.edited ? ` · ${b.edited} disunting` : ''}` : 'Belum diimpor'}
-                {s?.st === 'err' && <span style={{ color: '#8A1F11' }}>{s.msg}</span>}</td>
+              <td className="hint">{s?.st === 'run' ? `Mengimpor… ${s.msg || ''}` : s?.st === 'ok' ? '✓ ' + s.msg : s?.st === 'err' ? '' : b.count ? `${b.count.toLocaleString('id-ID')} hadis${b.edited ? ` · ${b.edited} disunting` : ''}` : 'Belum diimpor'}
+                {s?.st === 'err' && <span style={{ color: '#8A1F11' }}>{s.msg} — klik “Impor” untuk mengulang.</span>}</td>
               <td style={{ textAlign: 'right' }}><button className="b sec sm" disabled={busy || s?.st === 'run'} onClick={async () => { await runOne(b.code); load(); }}>{b.count ? 'Perbarui' : 'Impor'}</button></td>
             </tr>
           );

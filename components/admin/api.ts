@@ -10,7 +10,12 @@ export async function api<T = unknown>(url: string, opts: { method?: string; bod
   });
   if (res.status === 401) { window.location.href = '/admin/masuk?lanjut=' + encodeURIComponent(location.pathname + location.search); throw new Error('Sesi berakhir.'); }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || `Galat ${res.status}`);
+  if (!res.ok) {
+    if (data.error) throw new Error(data.error);
+    if (res.status === 504) throw new Error('Server melewati batas waktu (504).');
+    if (res.status === 413) throw new Error('Data terlalu besar untuk server (413).');
+    throw new Error(`Galat server ${res.status}.`);
+  }
   return data as T;
 }
 
