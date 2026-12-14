@@ -52,8 +52,10 @@ export async function PUT(req: Request, ctx: Ctx) {
     data.status = 'edited'; diff();
   }
   if (!Object.keys(changedAfter).length) return json({ ok: true, unchanged: true, updated_at: before.updated_at });
+  // terjemahan yang disunting editor tidak lagi dianggap terjemahan mesin
+  const machineOff = 'text_id' in changedAfter ? { id_machine: false } : {};
   try {
-    const [row] = await sql`update hadiths set ${sql({ ...data, updated_by: u.id } as never)}, updated_at = now() where id = ${id} returning updated_at`;
+    const [row] = await sql`update hadiths set ${sql({ ...data, ...machineOff, updated_by: u.id } as never)}, updated_at = now() where id = ${id} returning updated_at`;
     const action = 'hidden' in changedAfter && Object.keys(changedAfter).length === 1 ? (changedAfter.hidden ? 'hide' : 'restore') : 'edit';
     await sql`insert into hadith_revisions (hadith_id, user_id, action, before, after)
       values (${id}, ${u.id}, ${action}, ${sql.json(changedBefore as never)}, ${sql.json(changedAfter as never)})`;

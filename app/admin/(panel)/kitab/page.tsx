@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { api } from '@/components/admin/api';
 import ImportPanel from '@/components/admin/ImportPanel';
+import TranslatePanel from '@/components/admin/TranslatePanel';
 
 interface Book { code: string; name_id: string; short_name: string; name_ar: string; sort_order: number; translation_enabled: boolean; source: string; is_sahih: boolean; total: number; sections: number; sections_named: number }
 
@@ -45,15 +46,16 @@ export default function Books() {
       <div className="panel stack" style={{ marginBottom: 20 }}>
         <h2 style={{ margin: 0 }}>Impor data bawaan</h2>
         <ImportPanel onDone={load} />
+        <TranslatePanel />
       </div>
       <form className="panel stack" onSubmit={add} style={{ maxWidth: 720 }}>
         <h2 style={{ margin: 0 }}>Tambah kitab baru</h2>
-        <p className="hint" style={{ margin: 0 }}>Untuk kitab di luar dataset, mis. Musnad Ahmad atau Sunan ad-Darimi. Hanya admin yang bisa menambah kitab.</p>
+        <p className="hint" style={{ margin: 0 }}>Untuk kitab di luar dataset, mis. al-Mustadrak al-Hakim atau Sunan al-Baihaqi. Hanya admin yang bisa menambah kitab.</p>
         <div className="row2">
-          <div className="fld"><label htmlFor="c">Kode (untuk tautan)</label><input id="c" className="inp" placeholder="ahmad" value={nb.code} onChange={(e) => setNb({ ...nb, code: e.target.value })} /></div>
-          <div className="fld"><label htmlFor="n">Nama kitab</label><input id="n" className="inp" placeholder="Musnad Ahmad" value={nb.name_id} onChange={(e) => setNb({ ...nb, name_id: e.target.value })} /></div>
-          <div className="fld"><label htmlFor="s">Nama singkat (untuk “HR. …”)</label><input id="s" className="inp" placeholder="Ahmad" value={nb.short_name} onChange={(e) => setNb({ ...nb, short_name: e.target.value })} /></div>
-          <div className="fld"><label htmlFor="a">Nama Arab</label><input id="a" className="inp" dir="rtl" placeholder="مسند أحمد" value={nb.name_ar} onChange={(e) => setNb({ ...nb, name_ar: e.target.value })} /></div>
+          <div className="fld"><label htmlFor="c">Kode (untuk tautan)</label><input id="c" className="inp" placeholder="hakim" value={nb.code} onChange={(e) => setNb({ ...nb, code: e.target.value })} /></div>
+          <div className="fld"><label htmlFor="n">Nama kitab</label><input id="n" className="inp" placeholder="al-Mustadrak" value={nb.name_id} onChange={(e) => setNb({ ...nb, name_id: e.target.value })} /></div>
+          <div className="fld"><label htmlFor="s">Nama singkat (untuk “HR. …”)</label><input id="s" className="inp" placeholder="al-Hakim" value={nb.short_name} onChange={(e) => setNb({ ...nb, short_name: e.target.value })} /></div>
+          <div className="fld"><label htmlFor="a">Nama Arab</label><input id="a" className="inp" dir="rtl" placeholder="المستدرك" value={nb.name_ar} onChange={(e) => setNb({ ...nb, name_ar: e.target.value })} /></div>
           <div className="fld"><label htmlFor="o">Urutan</label><input id="o" className="inp" inputMode="numeric" value={nb.sort_order} onChange={(e) => setNb({ ...nb, sort_order: e.target.value })} /></div>
         </div>
         <label className="chk"><input type="checkbox" checked={nb.is_sahih} onChange={(e) => setNb({ ...nb, is_sahih: e.target.checked })} />Kitab Sahih (derajat tidak wajib dicantumkan)</label>

@@ -488,7 +488,7 @@ export default function PublicApp() {
             <div className="card" style={{ overflow: 'hidden' }}>
               {books.map((b) => <div key={b.code} className="hist" style={{ cursor: 'default' }}><span className="t">{b.name}</span><b style={{ color: 'var(--primary)' }}>{b.total.toLocaleString('id-ID')}</b></div>)}
             </div>
-            <p className="xs" style={{ margin: 0 }}>Data: <a href="https://github.com/fawazahmed0/hadith-api" target="_blank" rel="noopener noreferrer">fawazahmed0/hadith-api</a> (Unlicense), Maktabah Syamilah (Musnad Ahmad ed. ar-Risalah dengan catatan Syu&apos;aib al-Arna&apos;uth; Sunan ad-Darimi ed. Husain Salim Asad), terjemahan pelengkap dari <a href="https://github.com/gadingnst/hadith-api" target="_blank" rel="noopener noreferrer">gadingnst/hadith-api</a> (MIT), dan <a href="https://github.com/AhmedBaset/hadith-json" target="_blank" rel="noopener noreferrer">AhmedBaset/hadith-json</a> (sunnah.com; al-Adab al-Mufrad, asy-Syama&apos;il, Riyadhus Shalihin, Bulughul Maram, Misykat), dengan perbaikan oleh tim editor. Pencarian lewat terjemahan Indonesia hanya mencakup terjemahan yang tersedia dan sudah diperiksa.</p>
+            <p className="xs" style={{ margin: 0 }}>Data: <a href="https://github.com/fawazahmed0/hadith-api" target="_blank" rel="noopener noreferrer">fawazahmed0/hadith-api</a> (Unlicense), Maktabah Syamilah (Musnad Ahmad ed. ar-Risalah dan Shahih Ibnu Hibban dengan catatan Syu&apos;aib al-Arna&apos;uth; Sunan ad-Darimi ed. Husain Salim Asad; Shahih Ibnu Khuzaimah ed. al-A&apos;zhami; al-Mu&apos;jam al-Awsath), terjemahan pelengkap dari <a href="https://github.com/gadingnst/hadith-api" target="_blank" rel="noopener noreferrer">gadingnst/hadith-api</a> (MIT), dan <a href="https://github.com/AhmedBaset/hadith-json" target="_blank" rel="noopener noreferrer">AhmedBaset/hadith-json</a> (sunnah.com; al-Adab al-Mufrad, asy-Syama&apos;il, Riyadhus Shalihin, Bulughul Maram, Misykat), dengan perbaikan oleh tim editor. Pencarian lewat terjemahan Indonesia hanya mencakup terjemahan yang tersedia dan sudah diperiksa.</p>
           </section>
         )}
       </main>
@@ -672,7 +672,8 @@ function Detail({ d, lang, results, onCopy, onToast, onOpen, onNav }: {
           <div className="card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 8 }}>
             <span className="label">Terjemahan</span>
             {h.textId
-              ? <><p style={{ margin: 0, fontSize: 15, lineHeight: 1.75, color: 'var(--ink2)' }}><IdWords text={h.textId} hits={idHits} /></p></>
+              ? <><p style={{ margin: 0, fontSize: 15, lineHeight: 1.75, color: 'var(--ink2)' }}><IdWords text={h.textId} hits={idHits} /></p>
+                {h.textIdMachine && <p className="xs mt-note">Terjemahan mesin (AI), belum diperiksa editor. Rujuk teks Arab untuk ketepatan makna.</p>}</>
               : <p className="xs" style={{ margin: 0 }}>Terjemahan untuk hadis ini belum tersedia atau belum diperiksa.</p>}
           </div>
           <nav className="navpair" aria-label="Hadis sebelum dan sesudah">

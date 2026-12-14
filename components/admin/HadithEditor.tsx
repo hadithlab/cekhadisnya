@@ -38,7 +38,7 @@ export default function HadithEditor({ id, initialBook }: { id?: string; initial
   const isNew = !id;
   const [form, setForm] = useState<Form>({ ...EMPTY, book: initialBook || '' });
   const [orig, setOrig] = useState<Form | null>(null);
-  const [meta, setMeta] = useState<{ book_name?: string; short_name?: string; translation_enabled?: boolean; updated_at?: string; updated_by_name?: string }>({});
+  const [meta, setMeta] = useState<{ book_name?: string; short_name?: string; translation_enabled?: boolean; id_machine?: boolean; updated_at?: string; updated_by_name?: string }>({});
   const [sections, setSections] = useState<Section[]>([]);
   const [books, setBooks] = useState<Book[]>([]);
   const [revisions, setRevisions] = useState<Revision[]>([]);
@@ -51,7 +51,7 @@ export default function HadithEditor({ id, initialBook }: { id?: string; initial
     const d = await api<{ hadith: Record<string, unknown>; sections: Section[]; revisions: Revision[] }>(`/api/admin/hadiths/${id}`);
     const f = toForm(d.hadith);
     setForm(f); setOrig(f); setSections(d.sections); setRevisions(d.revisions);
-    setMeta({ book_name: d.hadith.book_name as string, short_name: d.hadith.short_name as string, translation_enabled: d.hadith.translation_enabled as boolean, updated_at: d.hadith.updated_at as string, updated_by_name: d.hadith.updated_by_name as string });
+    setMeta({ book_name: d.hadith.book_name as string, short_name: d.hadith.short_name as string, translation_enabled: d.hadith.translation_enabled as boolean, id_machine: !!d.hadith.id_machine, updated_at: d.hadith.updated_at as string, updated_by_name: d.hadith.updated_by_name as string });
     setLoading(false);
   }, [id]);
 
@@ -153,6 +153,7 @@ export default function HadithEditor({ id, initialBook }: { id?: string; initial
               <textarea id="id" className="ta" rows={6} value={form.text_id} onChange={(e) => set('text_id', e.target.value)} />
               <span className="hint">Tulis nama perawi di dalam [kurung siku] agar tidak ikut dicocokkan saat orang mencari dengan bahasa Indonesia.</span>
             </div>
+            {meta.id_machine && !form.id_checked && <div className="hint" style={{ color: '#7A5B12', marginBottom: 6 }}>Terjemahan ini dibuat mesin (AI). Periksa terhadap teks Arab, perbaiki bila perlu, lalu centang di bawah.</div>}
             <label className="chk"><input type="checkbox" checked={form.id_checked} onChange={(e) => set('id_checked', e.target.checked)} />Terjemahan ini sudah saya periksa kecocokannya dengan teks Arab</label>
             {translationOff && <div className="msg warn">Terjemahan kitab ini sedang dinonaktifkan di situs karena banyak yang tidak selaras dengan nomornya. Terjemahan hadis ini baru akan tampil dan bisa dicari setelah kotak di atas dicentang.</div>}
           </div>

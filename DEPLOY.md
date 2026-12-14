@@ -9,7 +9,7 @@ Ada dua cara memasang cekhadisnya. Pilih satu.
 | Basis data | Supabase (PostgreSQL terkelola) | PostgreSQL di container yang sama |
 | HTTPS | Otomatis | Lewat Nginx + Certbot (langkah B7) |
 
-Ukuran basis data setelah diimpor sekitar **290 MB** (77.057 hadis dari 17 kitab, beserta indeks). Ukuran ini masih muat di paket gratis Supabase.
+Ukuran basis data setelah diimpor sekitar **360 MB** (97.084 hadis dari 20 kitab, beserta indeks; ±430 MB bila Ibnu Hibban, Ibnu Khuzaimah, dan al-Awsath sudah diterjemahkan). Ukuran ini masih muat di paket gratis Supabase.
 
 **Kunci untuk membaca screenshot (OCR) bersifat opsional.** Tanpa kunci ini situs tetap jalan; hanya fitur unggah gambar yang meminta pengguna mengetik teksnya. Pilih salah satu: **Gemini** (buat kunci di Google AI Studio, isi `GEMINI_API_KEY`) atau **Claude** (buat kunci di Anthropic Console, isi `ANTHROPIC_API_KEY`).
 
@@ -34,10 +34,10 @@ Hanya itu yang perlu dilakukan di Supabase. Anda tidak perlu membuka SQL Editor 
 ### Langkah 2 — Unggah kode ke GitHub (±3 menit)
 1. Di github.com, klik **New repository**, beri nama `cekhadisnya`, pilih **Private**, lalu klik **Create repository**.
 2. Di halaman repositori yang masih kosong, klik **uploading an existing file**.
-3. Ekstrak `cekhadisnya.zip` di komputer dan buka foldernya. GitHub membatasi 100 file sekali unggah, sedangkan proyek ini berisi 117 file, jadi unggah dalam **dua kali**:
-   - **Unggahan pertama:** pilih semua isi folder **kecuali folder `data`** (98 file), seret ke halaman GitHub, lalu klik **Commit changes**.
-   - **Unggahan kedua:** di halaman repositori klik **Add file › Upload files**, seret **folder `data`** (utuh, beserta isinya), lalu klik **Commit changes**.
-   - Periksa: repositori harus punya folder `data/hadith` berisi 17 berkas `.json.gz` (mis. `bukhari.json.gz`). Inilah data hadisnya, jadi impor tidak perlu mengunduh dari hadith-api lagi.
+3. Ekstrak `cekhadisnya.zip` di komputer dan buka foldernya. GitHub membatasi 100 file sekali unggah, sedangkan proyek ini berisi 127 file, jadi unggah dalam **dua kali**:
+   - **Unggahan pertama:** pilih semua isi folder **kecuali folder `data` dan `scripts`** (94 file), seret ke halaman GitHub, lalu klik **Commit changes**.
+   - **Unggahan kedua:** di halaman repositori klik **Add file › Upload files**, seret **folder `data` dan folder `scripts`** (utuh, beserta isinya; 33 file), lalu klik **Commit changes**.
+   - Periksa: repositori harus punya folder `data/hadith` berisi 20 berkas `.json.gz` (mis. `bukhari.json.gz`, `ibnhibban.json.gz`). Inilah data hadisnya, jadi impor tidak perlu mengunduh dari mana pun.
 
 > **Sudah punya repositori dari versi sebelumnya?** Cukup unggah ulang dengan cara yang sama ke repositori lama (file bernama sama akan diganti). Vercel otomatis deploy ulang setelah setiap *commit*.
 
@@ -170,6 +170,19 @@ Basis data ini menyimpan hasil kerja para editor, jadi buat cadangan harian. Buk
 Simpan juga salinannya di luar server, mis. di Google Drive atau S3.
 
 ---
+
+## Terjemahan otomatis (AI) untuk kitab yang belum berterjemahan
+
+Shahih Ibnu Hibban, Shahih Ibnu Khuzaimah, al-Mu'jam al-Awsath (dan sebagian Musnad Ahmad, kitab kumpulan, dsb.) belum punya terjemahan Indonesia terbuka. Terjemahannya dibuat dengan Gemini, memakai `GEMINI_API_KEY` yang sama dengan OCR:
+
+1. Buka **Dashboard › Kitab & bab**, gulir ke **Terjemahan otomatis (AI)**.
+2. Pilih kitab, klik **Mulai terjemahkan**. Dashboard mengirim tiga permintaan bersamaan (±12 hadis per permintaan) dan menampilkan sisa hadis. Halaman boleh ditutup kapan saja; klik **Mulai** lagi untuk melanjutkan.
+3. Hasilnya langsung tampil di situs dengan catatan kuning **"Terjemahan mesin (AI), belum diperiksa editor"**. Editor bisa menyaringnya lewat **Data hadis › Terjemahan: Terjemahan mesin (AI) belum diperiksa**, memperbaikinya, lalu mencentang *sudah diperiksa* — catatannya hilang.
+4. **Simpan ke GitHub:** di bagian bawah panel, klik tombol berkas kitab (mis. `ibnhibban.json.gz`) untuk mengunduh data kitab beserta terjemahannya, lalu unggah ke folder `data/hadith` di GitHub (menimpa berkas lama). Impor ulang tidak pernah menghapus terjemahan mesin yang sudah ada di basis data.
+
+Perkiraan volume: ketiga kitab baru ±20.000 hadis (±7,6 juta huruf Arab), kira-kira 4 juta token masuk dan 3–4 juta token keluar di Gemini — biayanya mengikuti tarif model Gemini yang dipakai (lihat halaman harga Google AI Studio). Dengan tiga permintaan bersamaan, satu kitab sebesar Ibnu Hibban butuh beberapa jam. Akun Gemini gratis dibatasi jumlah permintaan per menit/hari; bila muncul galat "Gemini sibuk", dashboard mencoba lagi otomatis.
+
+Alternatif lewat Terminal (perlu Node.js di komputer): `GEMINI_API_KEY=... npm run translate -- ibnhibban ibnkhuzaimah awsath` — hasilnya langsung tersimpan di `data/hadith/*.json.gz`.
 
 ## Pemeliharaan
 

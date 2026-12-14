@@ -47,6 +47,7 @@ CREATE TABLE IF NOT EXISTS hadiths (
   text_id       TEXT,                               -- terjemahan Indonesia
   text_id_norm  TEXT,                               -- terjemahan ternormalisasi (tanpa nama perawi)
   id_checked    BOOLEAN NOT NULL DEFAULT FALSE,     -- terjemahan sudah diperiksa editor (tetap tampil walau kitabnya dinonaktifkan)
+  id_machine    BOOLEAN NOT NULL DEFAULT FALSE,     -- terjemahan dibuat mesin (AI) dan belum disunting
   grades        JSONB NOT NULL DEFAULT '[]'::jsonb, -- [{name, grade}]
   notes         TEXT,                               -- catatan editor (tidak tampil publik)
   status        TEXT NOT NULL DEFAULT 'imported' CHECK (status IN ('imported','edited','verified')),
@@ -60,6 +61,7 @@ CREATE TABLE IF NOT EXISTS hadiths (
 
 -- migrasi untuk basis data versi awal
 ALTER TABLE hadiths ADD COLUMN IF NOT EXISTS text_key TEXT NOT NULL DEFAULT '';
+ALTER TABLE hadiths ADD COLUMN IF NOT EXISTS id_machine BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE hadiths ADD COLUMN IF NOT EXISTS tsv_ar TSVECTOR GENERATED ALWAYS AS (to_tsvector('simple', text_key)) STORED;
 
 CREATE INDEX IF NOT EXISTS hadiths_norm_trgm ON hadiths USING GIN (text_norm gin_trgm_ops);

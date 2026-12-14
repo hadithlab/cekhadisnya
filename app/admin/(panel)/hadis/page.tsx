@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
 import { api, fmtDate, STATUS_LABEL } from '@/components/admin/api';
 
-interface Item { id: string; book: string; short_name: string; hadith_no: string; arabic_no: string | null; section_no: number | null; text_ar: string; text_id: string | null; status: string; hidden: boolean; id_checked: boolean; grades_count: number; updated_at: string; translation_enabled: boolean }
+interface Item { id: string; book: string; short_name: string; hadith_no: string; arabic_no: string | null; section_no: number | null; text_ar: string; text_id: string | null; status: string; hidden: boolean; id_checked: boolean; id_machine?: boolean; grades_count: number; updated_at: string; translation_enabled: boolean }
 interface Book { code: string; name_id: string }
 
 function List() {
@@ -50,7 +50,7 @@ function List() {
           <option value="">Semua status</option><option value="imported">Impor</option><option value="edited">Disunting</option><option value="verified">Terverifikasi</option>
         </select>
         <select className="sel" aria-label="Terjemahan" value={sp.get('terjemahan') || ''} onChange={(e) => setParam('terjemahan', e.target.value)}>
-          <option value="">Terjemahan: semua</option><option value="kosong">Belum ada terjemahan</option><option value="ada">Ada terjemahan</option><option value="belum-diperiksa">Perlu diperiksa (kitab dinonaktifkan)</option>
+          <option value="">Terjemahan: semua</option><option value="kosong">Belum ada terjemahan</option><option value="ada">Ada terjemahan</option><option value="belum-diperiksa">Perlu diperiksa (kitab dinonaktifkan)</option><option value="mesin">Terjemahan mesin (AI) belum diperiksa</option>
         </select>
         <select className="sel" aria-label="Tampilan" value={sp.get('tersembunyi') || ''} onChange={(e) => setParam('tersembunyi', e.target.value)}>
           <option value="">Yang tampil</option><option value="1">Yang disembunyikan</option><option value="semua">Semua</option>
@@ -76,6 +76,7 @@ function List() {
                     <td style={{ whiteSpace: 'nowrap' }}>
                       <span className={'pill-s st-' + h.status}>{STATUS_LABEL[h.status]}</span>
                       {h.hidden && <div style={{ marginTop: 4 }}><span className="pill-s st-hidden">Disembunyikan</span></div>}
+                      {h.id_machine && !h.id_checked && h.text_id && <div className="hint" style={{ marginTop: 4, color: '#7A5B12' }}>Terjemahan mesin (AI) — perlu diperiksa</div>}
                       {!h.translation_enabled && h.text_id && <div className="hint" style={{ marginTop: 4 }}>{h.id_checked ? 'Terjemahan diperiksa' : 'Terjemahan belum diperiksa'}</div>}
                     </td>
                     <td className="hint" style={{ whiteSpace: 'nowrap' }}>{fmtDate(h.updated_at)}</td>

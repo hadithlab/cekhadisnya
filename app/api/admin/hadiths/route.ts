@@ -17,6 +17,7 @@ export async function GET(req: Request) {
   if (tr === 'kosong') add('h.text_id is null');
   if (tr === 'ada') add('h.text_id is not null');
   if (tr === 'belum-diperiksa') add('h.text_id is not null and not h.id_checked and not b.translation_enabled');
+  if (tr === 'mesin') add('h.text_id is not null and h.id_machine and not h.id_checked');
   const hidden = p.get('tersembunyi');
   if (hidden === '1') add('h.hidden'); else if (hidden !== 'semua') add('not h.hidden');
   const q = (p.get('q') || '').trim();
@@ -33,7 +34,7 @@ export async function GET(req: Request) {
   const [{ total }] = (await sql.unsafe(`select count(*)::int as total from hadiths h join books b on b.code = h.book ${where}`, args as never[])) as unknown as { total: number }[];
   const items = await sql.unsafe(
     `select h.id::text as id, h.book, b.short_name, h.hadith_no::text as hadith_no, h.arabic_no, h.section_no,
-       left(h.text_ar, 220) as text_ar, left(h.text_id, 200) as text_id, h.status, h.hidden, h.id_checked,
+       left(h.text_ar, 220) as text_ar, left(h.text_id, 200) as text_id, h.status, h.hidden, h.id_checked, h.id_machine,
        jsonb_array_length(h.grades) as grades_count, h.updated_at, b.translation_enabled
      from hadiths h join books b on b.code = h.book ${where}
      order by ${sort} limit ${PAGE} offset ${(page - 1) * PAGE}`, args as never[]);

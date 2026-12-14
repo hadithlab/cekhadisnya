@@ -10,7 +10,8 @@
     "db:schema": "node scripts/schema.mjs",
     "seed": "node scripts/seed.mjs",
     "admin:create": "node scripts/create-admin.mjs",
-    "data:refresh": "node scripts/refresh-data.mjs"
+    "data:refresh": "node scripts/refresh-data.mjs",
+    "translate": "node scripts/translate.mjs"
   },
   "engines": {
     "node": ">=20"
