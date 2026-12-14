@@ -27,6 +27,7 @@ export default function Login() {
         <div className="fld"><label htmlFor="pw">Sandi</label><input id="pw" className="inp" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></div>
         <button className="b pri" style={{ justifyContent: 'center', height: 44 }} disabled={busy}>{busy ? 'Memeriksa…' : 'Masuk'}</button>
         <a href="/" className="hint" style={{ textAlign: 'center' }}>← Kembali ke situs</a>
+        <a href="/setup" className="hint" style={{ textAlign: 'center' }}>Baru memasang aplikasi ini? Buka halaman setup</a>
       </form>
     </div>
   );

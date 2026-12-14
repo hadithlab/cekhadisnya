@@ -12,6 +12,6 @@ export async function POST(req: Request) {
   if (!u || !u.active || !verifyPassword(String(password || ''), u.password_hash)) return fail('Email atau sandi salah.', 401);
   await sql`update users set last_login = now() where id = ${u.id}`;
   const res = json({ ok: true });
-  res.cookies.set(COOKIE, makeSessionToken(u.id), cookieOptions);
+  res.cookies.set(COOKIE, await makeSessionToken(u.id), cookieOptions);
   return res;
 }

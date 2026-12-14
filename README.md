@@ -4,7 +4,7 @@
 
 Data awal diambil dari [fawazahmed0/hadith-api](https://github.com/fawazahmed0/hadith-api) (Unlicense). Tim editor kemudian bisa memperbaikinya lewat dashboard.
 
-> Panduan memasang ke internet ada di **[DEPLOY.md](DEPLOY.md)**.
+> Panduan memasang ke internet ada di **[DEPLOY.md](DEPLOY.md)**. Ringkasnya: buat proyek Supabase, unggah kode ke GitHub, deploy di Vercel dengan satu variabel (`DATABASE_URL`), lalu buka **`/setup`** di situs untuk membuat tabel, akun admin, dan mengimpor 10 kitab lewat tombol.
 
 ## Fitur
 
@@ -26,10 +26,15 @@ Data awal diambil dari [fawazahmed0/hadith-api](https://github.com/fawazahmed0/h
 - Kitab & bab: ubah nama, urutan, aktif/nonaktif terjemahan, nama bab Indonesia, serta **tambah kitab baru** (mis. Musnad Ahmad) beserta hadisnya.
 - Pengguna dengan dua peran: **Admin** (semua fitur) dan **Editor** (menyunting hadis dan nama bab).
 - Ekspor hadis yang sudah disunting ke CSV.
+- Impor/perbarui kitab dari hadith-api lewat tombol (Kitab & bab), per kitab atau sekaligus.
+
+**Halaman setup** (`/setup`): membuat tabel, akun admin pertama, dan mengimpor data, tanpa terminal. Halaman ini hanya bisa dipakai dengan sandi basis data, dan otomatis terkunci setelah akun admin pertama dibuat.
 
 ## Teknologi
 
-Next.js 16 (App Router, TypeScript) · PostgreSQL 14+ dengan `pg_trgm` · driver `postgres` · tanpa ORM dan tanpa layanan login pihak ketiga (sandi di-hash dengan scrypt, sesi memakai cookie bertanda tangan HMAC).
+Next.js 16 (App Router, TypeScript) · PostgreSQL 14+ dengan `pg_trgm` · driver `postgres` · tanpa ORM dan tanpa layanan login pihak ketiga (sandi di-hash dengan scrypt, sesi memakai cookie bertanda tangan HMAC; rahasianya dibuat otomatis bila `SESSION_SECRET` tidak diisi).
+
+Font Arab: **KFGQPC Uthmanic Script HAFS** (Mujamma' Malik Fahd), disertakan apa adanya di `public/fonts` sesuai lisensinya. Tanda baca Arab (، ؛ ؟) dan ﷺ memakai Amiri.
 
 ## Cara kerja pencarian Arab
 
@@ -56,6 +61,7 @@ Waktu pencarian di uji lokal: 0,1–0,35 detik untuk 36.104 hadis.
 ```
 app/                    halaman & API (Next.js App Router)
   page.tsx              situs publik
+  setup/                halaman setup tiga langkah
   admin/                dashboard (masuk, ringkasan, data hadis, kitab, riwayat, pengguna, akun)
   api/                  search, ocr, books, hadith/[book]/[no], admin/*
 components/             PublicApp.tsx (situs publik), admin/* (dashboard)
@@ -64,6 +70,9 @@ lib/
   text/indo.mjs         normalisasi & pencocokan terjemahan Indonesia
   search.ts             query kandidat + pemeringkatan
   ocr.ts                Gemini / Claude
+  seed.mjs              impor dari hadith-api (dipakai skrip, /setup, dan dashboard)
+  schema-sql.mjs        skema basis data (sama dengan db/schema.sql)
+  dburl.mjs             membaca DATABASE_URL / POSTGRES_URL
   auth.ts, admin.ts     login, sesi, validasi suntingan
 db/schema.sql           skema PostgreSQL
 scripts/                schema, seed, create-admin

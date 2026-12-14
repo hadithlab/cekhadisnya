@@ -92,3 +92,4 @@ table.t tr.click:hover td{background:#FBF8F1}
   .edit-grid{grid-template-columns:1fr}
   .edit-side{position:static}
 }
+.setup-page{min-height:100vh;display:flex;justify-content:center;background:var(--bg);padding:20px}

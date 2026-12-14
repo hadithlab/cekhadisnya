@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { api } from '@/components/admin/api';
+import ImportPanel from '@/components/admin/ImportPanel';
 
 interface Book { code: string; name_id: string; short_name: string; name_ar: string; sort_order: number; translation_enabled: boolean; source: string; is_sahih: boolean; total: number; sections: number; sections_named: number }
 
@@ -40,6 +41,10 @@ export default function Books() {
               </tr>))}</tbody>
           </table></div>
         )}
+      </div>
+      <div className="panel stack" style={{ marginBottom: 20 }}>
+        <h2 style={{ margin: 0 }}>Impor dari hadith-api</h2>
+        <ImportPanel onDone={load} />
       </div>
       <form className="panel stack" onSubmit={add} style={{ maxWidth: 720 }}>
         <h2 style={{ margin: 0 }}>Tambah kitab baru</h2>

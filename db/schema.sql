@@ -80,6 +80,11 @@ CREATE TABLE IF NOT EXISTS hadith_revisions (
 CREATE INDEX IF NOT EXISTS revisions_hadith ON hadith_revisions (hadith_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS revisions_recent ON hadith_revisions (created_at DESC);
 
+CREATE TABLE IF NOT EXISTS app_settings (
+  key   TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS rate_limits (
   key        TEXT PRIMARY KEY,
   count      INT NOT NULL,

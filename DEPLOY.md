@@ -11,104 +11,66 @@ Ada dua cara memasang Inihadisnya. Pilih satu.
 
 Ukuran basis data setelah diimpor sekitar **140 MB** (36.104 hadis, beserta indeks). Ukuran ini masih muat di paket gratis Supabase.
 
+**Kunci untuk membaca screenshot (OCR) bersifat opsional.** Tanpa kunci ini situs tetap jalan; hanya fitur unggah gambar yang meminta pengguna mengetik teksnya. Pilih salah satu: **Gemini** (buat kunci di Google AI Studio, isi `GEMINI_API_KEY`) atau **Claude** (buat kunci di Anthropic Console, isi `ANTHROPIC_API_KEY`).
+
 ---
 
-## Persiapan (untuk kedua cara)
+## A. Vercel + Supabase — 4 langkah, tanpa perintah terminal
 
-1. **Node.js 20 atau lebih baru** di komputer Anda. Cek dengan `node -v`.
-2. **Akun GitHub**, untuk menyimpan kode.
-3. **Kunci API untuk membaca gambar (OCR).** Pilih salah satu:
-   - **Gemini**: masuk ke Google AI Studio, buat API key. Isi di `GEMINI_API_KEY` dan set `OCR_PROVIDER=gemini`.
-   - **Claude**: masuk ke Anthropic Console, buat API key. Isi di `ANTHROPIC_API_KEY` dan set `OCR_PROVIDER=claude`.
+Yang Anda perlukan hanya akun **GitHub**, **Supabase**, dan **Vercel** (masuk ke Vercel dan Supabase bisa memakai akun GitHub). Tidak perlu memasang apa pun di komputer.
 
-   Tanpa kunci, situs tetap jalan. Hanya fitur unggah gambar yang menampilkan pesan agar pengguna mengetik teksnya.
-4. **Rahasia sesi** untuk login dashboard. Buat sekali dengan perintah ini:
-   ```bash
-   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+### Langkah 1 — Buat basis data di Supabase (±3 menit)
+1. Buka supabase.com, lalu klik **New project**.
+2. Isi **Name**: `inihadisnya`. Di **Database Password**, klik *Generate a password*, lalu **salin dan simpan sandinya**. Sandi ini nanti dipakai sebagai kode setup.
+3. **Region**: pilih *Southeast Asia (Singapore)*, lalu klik **Create new project** dan tunggu hingga selesai.
+4. Klik tombol **Connect** di bagian atas halaman proyek, pilih **Transaction pooler**, lalu salin alamatnya. Bentuknya seperti ini:
    ```
-   Simpan hasilnya. Nilai ini dipakai sebagai `SESSION_SECRET`.
+   postgresql://postgres.abcdefgh:[YOUR-PASSWORD]@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres
+   ```
+5. Ganti `[YOUR-PASSWORD]` dengan sandi dari butir 2 (tanpa kurung siku).
 
----
+Hanya itu yang perlu dilakukan di Supabase. Anda tidak perlu membuka SQL Editor atau mengaktifkan ekstensi, karena semuanya dikerjakan otomatis di Langkah 4.
 
-## A. Vercel + Supabase
+### Langkah 2 — Unggah kode ke GitHub (±3 menit)
+1. Di github.com, klik **New repository**, beri nama `inihadisnya`, pilih **Private**, lalu klik **Create repository**.
+2. Di halaman repositori yang masih kosong, klik **uploading an existing file**.
+3. Ekstrak `inihadisnya.zip` di komputer, buka folder `inihadisnya`, lalu **seret seluruh isinya** (bukan folder luarnya) ke halaman GitHub. Jumlahnya 84 file, masih di bawah batas unggah GitHub (100 file sekali unggah). Klik **Commit changes**.
 
-### A1. Buat basis data di Supabase
-1. Masuk ke supabase.com, lalu klik **New project**.
-2. Isi nama proyek (mis. `inihadisnya`), buat **Database Password** yang kuat, dan **simpan sandi itu**. Untuk region, pilih yang terdekat, mis. *Southeast Asia (Singapore)*.
-3. Tunggu sampai proyek selesai dibuat (sekitar 2 menit).
+### Langkah 3 — Deploy di Vercel (±3 menit)
+1. Di vercel.com, klik **Add New… › Project**, lalu pilih repositori `inihadisnya` dan klik **Import**.
+2. Buka bagian **Environment Variables**, lalu isi:
 
-### A2. Ambil dua alamat koneksi
-Di dashboard proyek, klik tombol **Connect** di bagian atas.
-- **Session pooler** (port **5432**): dipakai dari komputer Anda untuk mengimpor data.
-- **Transaction pooler** (port **6543**): dipakai oleh aplikasi di Vercel.
+   | Nama | Nilai | Wajib? |
+   |---|---|---|
+   | `DATABASE_URL` | alamat dari Langkah 1 butir 4–5 | **Wajib** |
+   | `GEMINI_API_KEY` | kunci dari Google AI Studio, untuk membaca screenshot | Opsional (bisa diisi belakangan) |
 
-Ganti `[YOUR-PASSWORD]` dengan sandi dari langkah A1. Tambahkan `?sslmode=require` di ujung kedua alamat. Contohnya:
-```
-postgresql://postgres.abcdefgh:SANDI@aws-0-ap-southeast-1.pooler.supabase.com:5432/postgres?sslmode=require
-postgresql://postgres.abcdefgh:SANDI@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres?sslmode=require
-```
+   Untuk OCR dengan Claude, isi `ANTHROPIC_API_KEY` sebagai ganti `GEMINI_API_KEY`.
+3. Klik **Deploy** dan tunggu 1–2 menit hingga muncul alamat seperti `inihadisnya.vercel.app`.
 
-### A3. Siapkan kode di komputer Anda
-```bash
-unzip inihadisnya.zip && cd inihadisnya
-npm install
-cp .env.example .env
-```
-Buka `.env` lalu isi:
-- `DATABASE_URL`: alamat **Session pooler** (port 5432).
-- `SESSION_SECRET`: rahasia dari bagian Persiapan.
-- `OCR_PROVIDER` serta `GEMINI_API_KEY` atau `ANTHROPIC_API_KEY`.
+### Langkah 4 — Buka halaman setup (±3 menit)
+Buka **`https://inihadisnya.vercel.app/setup`** (ganti dengan alamat situs Anda), lalu ikuti tiga tombolnya:
+1. **Siapkan basis data**: masukkan sandi basis data dari Langkah 1, lalu klik *Siapkan tabel*.
+2. **Buat akun admin**: isi nama, email, dan sandi untuk masuk dashboard.
+3. **Impor data hadis**: klik *Impor semua kitab*. Prosesnya ±1 menit; biarkan halaman tetap terbuka sampai muncul tulisan **Selesai**.
 
-### A4. Buat tabel dan impor data hadis
-```bash
-npm run db:schema      # membuat tabel & indeks
-npm run seed           # mengunduh 10 kitab dari hadith-api lalu memasukkannya (±1 menit)
-npm run admin:create -- emailanda@domain.id "Nama Anda" sandi-minimal-10-karakter
-```
-Jika berhasil, `seed` diakhiri dengan pesan *"Total di basis data: 36.104 hadis"*.
+Situs siap dipakai. Dashboard ada di `/admin`.
 
-### A5. Coba di komputer sendiri
-```bash
-npm run dev
-```
-- Buka http://localhost:3000 lalu coba cari `إنما الأعمال بالنيات` atau `amal tergantung niat`.
-- Buka http://localhost:3000/admin lalu masuk dengan akun dari langkah A4.
+> **Keamanan halaman setup:** halaman ini hanya bisa dipakai selama belum ada akun admin, dan hanya oleh orang yang tahu sandi basis data. Setelah akun admin dibuat, halaman setup otomatis terkunci.
 
-### A6. Simpan kode ke GitHub
-Buat repositori baru di GitHub (sebaiknya **Private**), lalu:
-```bash
-git init
-git add .
-git commit -m "Inihadisnya"
-git branch -M main
-git remote add origin https://github.com/USERNAME/inihadisnya.git
-git push -u origin main
-```
-File `.env` tidak ikut terunggah karena sudah tercantum di `.gitignore`. Rahasia Anda tetap aman.
+### Cara lebih singkat lagi (opsional): integrasi Supabase di Vercel
+Langkah 1 dan pengisian `DATABASE_URL` bisa dilewati. Caranya, buka **Vercel Marketplace**, cari **Supabase**, klik **Install**, lalu hubungkan ke proyek `inihadisnya`. Vercel akan membuat proyek Supabase dan mengisi variabel seperti `POSTGRES_URL` dan `POSTGRES_PASSWORD` secara otomatis, dan aplikasi ini langsung memakai `POSTGRES_URL`. Setelah itu klik **Redeploy**, lalu lanjut ke Langkah 4. Kode setupnya adalah nilai `POSTGRES_PASSWORD` yang bisa dilihat di **Settings › Environment Variables**.
 
-### A7. Deploy di Vercel
-1. Masuk ke vercel.com dengan akun GitHub, klik **Add New… › Project**, lalu pilih repositori `inihadisnya`.
-2. Framework akan terdeteksi otomatis sebagai **Next.js**. Biarkan pengaturan build apa adanya.
-3. Buka **Environment Variables**, lalu tambahkan:
+### Mengaktifkan OCR belakangan
+Jika `GEMINI_API_KEY` belum diisi saat deploy: buka Vercel, masuk ke **Settings › Environment Variables**, tambahkan kuncinya, lalu buka **Deployments**, klik ⋯ pada deploy terakhir, dan pilih **Redeploy**.
 
-   | Nama | Nilai |
-   |---|---|
-   | `DATABASE_URL` | alamat **Transaction pooler** (port **6543**) |
-   | `SESSION_SECRET` | rahasia dari bagian Persiapan |
-   | `OCR_PROVIDER` | `gemini` atau `claude` |
-   | `GEMINI_API_KEY` / `ANTHROPIC_API_KEY` | kunci yang Anda pilih |
-   | `DB_POOL_MAX` | `1` (disarankan untuk serverless) |
-
-4. Klik **Deploy** dan tunggu 1–2 menit. Anda akan mendapat alamat seperti `inihadisnya.vercel.app`.
-
-### A8. Uji setelah deploy
-- [ ] Beranda menampilkan 10 kitab.
+### Uji setelah setup
 - [ ] Cari `إنما الأعمال بالنيات`: al-Bukhari no. 1 muncul dengan label **Cocok**.
 - [ ] Cari `amal tergantung niat`: hasil muncul dengan label **Sangat relevan**.
-- [ ] Unggah screenshot hadis: teks Arab terisi otomatis.
-- [ ] Buka `/admin`, masuk, sunting satu hadis, simpan, lalu cek perubahannya di situs.
+- [ ] Unggah screenshot hadis: teks Arab terisi otomatis (perlu kunci OCR).
+- [ ] Masuk ke `/admin`, sunting satu hadis, lalu cek hasilnya di situs.
 
-### A9. (Opsional) Domain sendiri
+### (Opsional) Domain sendiri
 Di Vercel, buka **Settings › Domains › Add**, isi mis. `inihadisnya.id`, lalu ikuti petunjuk DNS yang ditampilkan.
 
 ---
@@ -141,9 +103,7 @@ nano .env
 Isi nilai-nilai berikut:
 ```
 POSTGRES_PASSWORD=sandi-basis-data-yang-kuat
-SESSION_SECRET=hasil-perintah-di-bagian-persiapan
-OCR_PROVIDER=gemini
-GEMINI_API_KEY=...
+GEMINI_API_KEY=...            # opsional, untuk membaca screenshot
 ```
 Baris `DATABASE_URL` boleh dibiarkan, karena `docker-compose.yml` sudah mengaturnya otomatis.
 
@@ -153,7 +113,10 @@ docker compose up -d --build
 docker compose ps          # db dan app harus berstatus "running"/"healthy"
 ```
 
-### B6. Buat tabel, impor data, buat admin
+### B6. Setup lewat browser
+Setelah HTTPS aktif (langkah B7), buka `https://domain-anda/setup`. Masukkan `POSTGRES_PASSWORD` sebagai kode setup, buat akun admin, lalu klik *Impor semua kitab*, sama seperti Langkah 4 di cara A.
+
+Jika lebih suka lewat terminal:
 ```bash
 docker compose exec app node scripts/schema.mjs
 docker compose exec app node scripts/seed.mjs
@@ -205,7 +168,7 @@ Simpan juga salinannya di luar server, mis. di Google Drive atau S3.
 
 ## Pemeliharaan
 
-- **Impor ulang dari hadith-api** (mis. saat dataset diperbarui) jalankan `npm run seed` lagi. Hadis yang statusnya *Disunting* atau *Terverifikasi* di dashboard **tidak akan ditimpa**.
+- **Impor ulang dari hadith-api** (mis. saat dataset diperbarui): buka Dashboard › Kitab & bab › *Perbarui semua dari hadith-api*, atau jalankan `npm run seed`. Hadis yang statusnya *Disunting* atau *Terverifikasi* di dashboard **tidak akan ditimpa**.
 - **Ekspor hasil suntingan**: di Dashboard › Data hadis › *Ekspor suntingan (CSV)*. Berguna untuk arsip, atau untuk diusulkan kembali ke repositori hadith-api.
 - **Mengganti model OCR**: isi `GEMINI_MODEL` atau `CLAUDE_MODEL` di environment variables, lalu deploy ulang.
 - **Batas pemakaian**: `RATE_OCR_PER_HOUR` (bawaan 20 per IP per jam) dan `RATE_SEARCH_PER_HOUR` (bawaan 120) menjaga biaya OCR tetap terkendali.
@@ -214,9 +177,12 @@ Simpan juga salinannya di luar server, mis. di Google Drive atau S3.
 
 | Gejala | Penyebab & solusi |
 |---|---|
-| `DATABASE_URL belum diisi` saat `npm run seed` | File `.env` belum dibuat atau belum diisi (langkah A3). |
+| Halaman /setup: "Alamat basis data belum diisi" | `DATABASE_URL` belum ditambahkan di Vercel, atau belum di-Redeploy setelah ditambahkan. |
+| Halaman /setup: "Tidak bisa terhubung ke basis data" | Sandi di `DATABASE_URL` salah, atau `[YOUR-PASSWORD]` belum diganti. Perbaiki, lalu Redeploy. |
+| Halaman /setup: "Kode setup salah" | Isi dengan sandi basis data Supabase, persis sama dengan yang ada di `DATABASE_URL`. |
+| Impor satu kitab gagal | Klik tombol *Impor* di baris kitab itu untuk mengulang. Kitab lain tidak terpengaruh. |
 | Seed gagal mengunduh | Jaringan memblokir `cdn.jsdelivr.net`. Skrip otomatis mencoba `raw.githubusercontent.com`; pastikan salah satunya bisa diakses. |
 | Vercel: galat *too many connections* | Pakai alamat **Transaction pooler** (port 6543) dan set `DB_POOL_MAX=1`. |
 | Unggah gambar: "OCR belum dikonfigurasi" | `GEMINI_API_KEY`/`ANTHROPIC_API_KEY` belum diisi di environment variables, atau belum di-deploy ulang setelah diisi. |
 | Tidak bisa masuk dashboard, tanpa pesan galat | Situs diakses lewat HTTP, bukan HTTPS (lihat catatan di B7). |
-| Lupa sandi admin | Jalankan lagi `npm run admin:create -- email "Nama" sandi-baru`. Sandi akun itu akan diatur ulang. |
+| Lupa sandi admin | Minta admin lain mengatur ulang di Dashboard › Pengguna. Jika tidak ada admin lain, jalankan `npm run admin:create -- email "Nama" sandi-baru` dari komputer dengan `DATABASE_URL` yang sama. |

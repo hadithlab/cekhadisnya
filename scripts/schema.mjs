@@ -1,9 +1,9 @@
 // Membuat/memperbarui tabel. Jalankan: npm run db:schema
-import fs from 'node:fs';
+// (Alternatif tanpa komputer: buka /setup di situs yang sudah dideploy.)
 import { connect } from './_db.mjs';
+import { SCHEMA_SQL } from '../lib/schema-sql.mjs';
 
 const sql = connect();
-const ddl = fs.readFileSync(new URL('../db/schema.sql', import.meta.url), 'utf8');
-await sql.unsafe(ddl);
+await sql.unsafe(SCHEMA_SQL);
 console.log('Skema basis data siap.');
 await sql.end();
