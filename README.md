@@ -2,7 +2,7 @@
 
 **Hadis ini ada di kitab apa?** Pengguna mengunggah screenshot atau mengetik teks hadis (Arab maupun terjemahan Indonesia). Aplikasi lalu mencarinya di 17 kitab hadis dan menampilkan kitab, nomor, bab, derajat, serta rujukan siap salin.
 
-Data awal berasal dari [fawazahmed0/hadith-api](https://github.com/fawazahmed0/hadith-api) (Unlicense; 10 kitab), [gadingnst/hadith-api](https://github.com/gadingnst/hadith-api) (MIT; Sunan ad-Darimi dan sebagian Musnad Ahmad, dengan terjemahan Indonesia), dan [AhmedBaset/hadith-json](https://github.com/AhmedBaset/hadith-json) (sunnah.com; al-Adab al-Mufrad, asy-Syama'il, Riyadhus Shalihin, Bulughul Maram, Misykat al-Mashabih). Semuanya **sudah disertakan di repositori** (folder `data/hadith`, 17 berkas `.json.gz`, ±17 MB; rincian di `data/hadith/README.md`), jadi impor tidak bergantung pada unduhan dari internet. Tim editor kemudian bisa memperbaikinya lewat dashboard.
+Data awal berasal dari [fawazahmed0/hadith-api](https://github.com/fawazahmed0/hadith-api) (Unlicense; 10 kitab), teks berharakat **Maktabah Syamilah 4** untuk Musnad Ahmad (ed. ar-Risalah, no. Syamilah 25794, dengan derajat Syu'aib al-Arna'uth) dan Sunan ad-Darimi (ed. Husain Salim Asad, no. Syamilah 21795, dengan derajat muhaqqiq) — cara mengambilnya di `scripts/shamela/README.md`, dan [AhmedBaset/hadith-json](https://github.com/AhmedBaset/hadith-json) (sunnah.com; 5 kitab kumpulan). Terjemahan Indonesia yang kosong atau bergeser dilengkapi dari [gadingnst/hadith-api](https://github.com/gadingnst/hadith-api) dengan mencocokkan teks Arabnya. Semuanya **sudah disertakan di repositori** (folder `data/hadith`, 17 berkas `.json.gz`, ±19 MB; rincian di `data/hadith/README.md`), jadi impor tidak bergantung pada unduhan dari internet. Tim editor kemudian bisa memperbaikinya lewat dashboard.
 
 > Panduan memasang ke internet ada di **[DEPLOY.md](DEPLOY.md)**. Ringkasnya: buat proyek Supabase, unggah kode ke GitHub, deploy di Vercel dengan satu variabel (`DATABASE_URL`), lalu buka **`/setup`** di situs untuk membuat tabel, akun admin, dan mengimpor 17 kitab lewat tombol.
 
@@ -15,6 +15,7 @@ Data awal berasal dari [fawazahmed0/hadith-api](https://github.com/fawazahmed0/h
 - Pencarian **teks Arab** (toleran harakat, variasi alif/ya/ta marbuthah, awalan/akhiran seperti و ف ب ل ال dan ات ه, serta salah huruf hasil OCR). Bagian yang cocok disorot, dan kata yang berbeda redaksinya ditandai.
 - Pencarian **terjemahan Indonesia** (imbuhan dipotong, ejaan disamakan, nama perawi diabaikan), dengan label "Relevan" agar tidak tertukar dengan kecocokan lafaz.
 - Detail hadis: sanad/matan, terjemahan, derajat per muhaqqiq, rujukan siap salin, tautan yang bisa dibagikan (`/?h=bukhari:1`), serta hadis sebelum/sesudah.
+- Bagikan hadis sebagai gambar dari halaman detail: feed 4:5 (1080×1350) atau story Instagram (1080×1920), 4 template, isi Arab/terjemahan, opsi "matan saja". Digambar di peramban pengguna, tanpa server.
 - Tab **Kitab** (buka hadis berdasarkan nomor, termasuk penomoran Fu'ad 'Abd al-Baqi untuk Muslim), tab **Riwayat** (tersimpan di perangkat saja), dan tab **Tentang**.
 
 **Dashboard** (`/admin`)
@@ -43,7 +44,7 @@ Font Arab: **KFGQPC Uthmanic Script HAFS** (Mujamma' Malik Fahd), disertakan apa
 3. Bila tidak ada kandidat yang cukup mirip (mis. hasil OCR banyak salah huruf), dipakai **cadangan trigram** (`pg_trgm`).
 4. **Peringkat**: 0,7 × cakupan kata berurutan (LCS berbobot; bentuk berimbuhan dihitung 0,8) + 0,3 × kemiripan trigram. Label: ≥ 0,85 *Cocok*, 0,60–0,84 *Mirip*.
 
-Waktu pencarian di uji lokal: 0,1–0,5 detik untuk 53.177 hadis.
+Waktu pencarian di uji lokal: 0,1–0,7 detik untuk 77.057 hadis.
 
 ## Perintah
 
@@ -85,4 +86,4 @@ Dockerfile, docker-compose.yml
 
 - Edisi Indonesia Sahih Muslim di dataset **tidak selaras** dengan nomor Arabnya di beberapa tempat. Karena itu terjemahan Muslim dinonaktifkan sejak awal. Editor bisa memeriksa terjemahan per hadis lalu mencentang "sudah diperiksa" agar terjemahan itu tampil (saringan: *Perlu diperiksa*).
 - Ada 408 entri berteks kosong di dataset. Entri ini dilewati saat impor.
-- Cakupan hanya 17 kitab (Musnad Ahmad baru sebagian), dan situs menyatakan dengan jelas bahwa "tidak ditemukan" tidak sama dengan "palsu".
+- Cakupan hanya 17 kitab, dan situs menyatakan dengan jelas bahwa "tidak ditemukan" tidak sama dengan "palsu".

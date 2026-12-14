@@ -15,11 +15,14 @@ export function displayNo(hadithNo: string, arabicNo: string | null) {
 }
 
 export function sectionName(r: Pick<HadithRow, 'section_id' | 'section_en' | 'section_no'>) {
-  return r.section_id || r.section_en || (r.section_no != null ? 'Kitab ke-' + r.section_no : '');
+  return r.section_id || r.section_en || (r.section_no ? 'Kitab ke-' + r.section_no : '');
 }
 
 // Kitab kumpulan (tanpa sanad sendiri): dirujuk dengan nama kitabnya, bukan «HR. …».
 const COMPILATIONS = new Set(['nawawi', 'qudsi', 'dehlawi', 'riyadhus', 'bulughul', 'misykat']);
+
+// Derajat dari al-Albani tidak ditampilkan (keputusan redaksi), termasuk bila masih tersisa di basis data lama.
+export const isExcludedGrader = (name: string) => /alba+ni/i.test((name || '').replace(/[^a-z]/gi, ''));
 
 export function toPublic(r: HadithRow) {
   const no = displayNo(r.hadith_no, r.arabic_no);
@@ -27,7 +30,7 @@ export function toPublic(r: HadithRow) {
   return {
     id: r.id, book: r.book, bookName: r.book_name, bookShort: r.book_short, bookAr: r.book_ar, isSahih: r.is_sahih,
     hadithNo: r.hadith_no.replace(/\.0+$/, ''), no: no.main, altNo: no.alt, sectionNo: r.section_no, inSectionNo: r.in_section_no,
-    section, textAr: r.text_ar, textId: r.show_translation ? r.text_id : null, grades: r.grades || [],
+    section, textAr: r.text_ar, textId: r.show_translation ? r.text_id : null, grades: (r.grades || []).filter((g) => !isExcludedGrader(g.name)),
     citation: `${COMPILATIONS.has(r.book) ? r.book_name : 'HR. ' + r.book_short}, no. ${no.main}${section ? ', ' + section : ''}.`,
   };
 }

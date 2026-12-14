@@ -17,7 +17,7 @@ cekhadisnya memotong jalan itu: **unggah gambar → teks Arab dibaca otomatis (O
 - Mahasiswa dan peneliti hadis mendapat titik awal takhrij (*takhrij awal*): kitab, nomor, bab, dan *grade* dari para muhaqqiq.
 
 **Batas yang harus dikatakan jujur di aplikasi**
-- Ini **bukan takhrij lengkap**. Cakupannya 17 kitab di data bawaan (lihat `data/hadith/README.md`). *Musnad Ahmad* baru sebagian (±4.300 hadis). *Mustadrak al-Hakim*, *Sunan al-Baihaqi*, dan kitab lain **tidak ada** di dataset ini.
+- Ini **bukan takhrij lengkap**. Cakupannya 17 kitab di data bawaan (lihat `data/hadith/README.md`). *Mustadrak al-Hakim*, *Sunan al-Baihaqi*, dan kitab lain **tidak ada** di dataset ini.
 - "Tidak ditemukan" **bukan** berarti hadisnya palsu; artinya tidak ada di 17 kitab tersebut, atau redaksinya berbeda terlalu jauh (riwayat bil makna).
 - Hasil OCR bisa keliru; pengguna selalu diberi kesempatan mengoreksi teks sebelum pencarian.
 
@@ -76,7 +76,7 @@ Edisi berakhiran `1` adalah teks **tanpa harakat** ("Diacritics removed for easi
   "grades": [], "reference": { "book": 1, "hadith": 1 } }
 
 // info.json → abudawud.hadiths[0].grades
-[ { "name": "Al-Albani", "grade": "Hasan Sahih" },
+[ { "name": "Zubair Ali Zai", "grade": "Hasan" },
   { "name": "Shuaib Al Arnaut", "grade": "Sahih Lighairihi" } ]
 ```
 `metadata.sections` memberi nama bab (dalam bahasa Inggris) per nomor `reference.book`.

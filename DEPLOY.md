@@ -9,7 +9,7 @@ Ada dua cara memasang cekhadisnya. Pilih satu.
 | Basis data | Supabase (PostgreSQL terkelola) | PostgreSQL di container yang sama |
 | HTTPS | Otomatis | Lewat Nginx + Certbot (langkah B7) |
 
-Ukuran basis data setelah diimpor sekitar **230 MB** (53.177 hadis dari 17 kitab, beserta indeks). Ukuran ini masih muat di paket gratis Supabase.
+Ukuran basis data setelah diimpor sekitar **290 MB** (77.057 hadis dari 17 kitab, beserta indeks). Ukuran ini masih muat di paket gratis Supabase.
 
 **Kunci untuk membaca screenshot (OCR) bersifat opsional.** Tanpa kunci ini situs tetap jalan; hanya fitur unggah gambar yang meminta pengguna mengetik teksnya. Pilih salah satu: **Gemini** (buat kunci di Google AI Studio, isi `GEMINI_API_KEY`) atau **Claude** (buat kunci di Anthropic Console, isi `ANTHROPIC_API_KEY`).
 
@@ -34,8 +34,8 @@ Hanya itu yang perlu dilakukan di Supabase. Anda tidak perlu membuka SQL Editor 
 ### Langkah 2 — Unggah kode ke GitHub (±3 menit)
 1. Di github.com, klik **New repository**, beri nama `cekhadisnya`, pilih **Private**, lalu klik **Create repository**.
 2. Di halaman repositori yang masih kosong, klik **uploading an existing file**.
-3. Ekstrak `cekhadisnya.zip` di komputer dan buka foldernya. GitHub membatasi 100 file sekali unggah, sedangkan proyek ini berisi 111 file, jadi unggah dalam **dua kali**:
-   - **Unggahan pertama:** pilih semua isi folder **kecuali folder `data`**, seret ke halaman GitHub, lalu klik **Commit changes**.
+3. Ekstrak `cekhadisnya.zip` di komputer dan buka foldernya. GitHub membatasi 100 file sekali unggah, sedangkan proyek ini berisi 117 file, jadi unggah dalam **dua kali**:
+   - **Unggahan pertama:** pilih semua isi folder **kecuali folder `data`** (98 file), seret ke halaman GitHub, lalu klik **Commit changes**.
    - **Unggahan kedua:** di halaman repositori klik **Add file › Upload files**, seret **folder `data`** (utuh, beserta isinya), lalu klik **Commit changes**.
    - Periksa: repositori harus punya folder `data/hadith` berisi 17 berkas `.json.gz` (mis. `bukhari.json.gz`). Inilah data hadisnya, jadi impor tidak perlu mengunduh dari hadith-api lagi.
 
@@ -175,7 +175,7 @@ Simpan juga salinannya di luar server, mis. di Google Drive atau S3.
 
 - **Memperbarui data dari hadith-api** (mis. saat dataset diperbarui): di komputer, jalankan `npm run data:refresh`, unggah folder `data/hadith` yang berubah ke GitHub, tunggu Vercel deploy ulang, lalu buka Dashboard › Kitab & bab › *Impor ulang semua kitab*. Hadis yang statusnya *Disunting* atau *Terverifikasi* di dashboard **tidak akan ditimpa**.
 - **Ekspor hasil suntingan**: di Dashboard › Data hadis › *Ekspor suntingan (CSV)*. Berguna untuk arsip, atau untuk diusulkan kembali ke repositori hadith-api.
-- **Mengganti model OCR**: isi `GEMINI_MODEL` atau `CLAUDE_MODEL` di environment variables, lalu deploy ulang.
+- **Mengganti model OCR**: isi `GEMINI_MODEL` atau `CLAUDE_MODEL` di environment variables, lalu deploy ulang. OCR Gemini sudah memakai `thinkingLevel: minimal` (tanpa "berpikir") agar cepat; untuk Claude, model `claude-haiku-5-5` lebih cepat daripada Sonnet.
 - **Batas pemakaian**: `RATE_OCR_PER_HOUR` (bawaan 20 per IP per jam) dan `RATE_SEARCH_PER_HOUR` (bawaan 120) menjaga biaya OCR tetap terkendali.
 
 ## Mengatasi masalah

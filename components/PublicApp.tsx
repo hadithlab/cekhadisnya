@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PublicHadith } from '@/lib/hadith';
+import ShareHadith from './ShareHadith';
 
 // ---------- Tipe ----------
 type Label = 'cocok' | 'mirip' | 'lemah';
@@ -34,6 +35,7 @@ const isArabic = (s: string) => (s.match(/[؀-ۿ]/g) || []).length >= (s.match(/
 
 // ---------- Ikon ----------
 const I = {
+  share: <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" /><path d="m16 6-4-4-4 4" /><path d="M12 2v13" /></svg>,
   back: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>,
   home: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m3 11 9-7 9 7" /><path d="M5 10v10h14V10" /></svg>,
   copy: <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2" /><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" /></svg>,
@@ -92,12 +94,12 @@ function gradeShort(h: PublicHadith) {
 async function downscale(file: File): Promise<Blob> {
   try {
     const bmp = await createImageBitmap(file);
-    const max = 2000, k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const max = 1600, k = Math.min(1, max / Math.max(bmp.width, bmp.height));
     if (k === 1 && file.size < 1.5 * 1024 * 1024) return file;
     const c = document.createElement('canvas');
     c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
     c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height);
-    return await new Promise((res) => c.toBlob((b) => res(b || file), 'image/jpeg', 0.9));
+    return await new Promise((res) => c.toBlob((b) => res(b || file), 'image/jpeg', 0.85));
   } catch { return file; }
 }
 
@@ -438,7 +440,7 @@ export default function PublicApp() {
           </section>
         )}
 
-        {view === 'detail' && detail && <Detail d={detail} lang={lang} results={results} onCopy={copy} onOpen={openDetail} onNav={(no) => openByNumber(detail.h.book, no, false).then(() => window.history.replaceState({ view: 'detail' }, '', `/?h=${detail.h.book}:${no}`))} />}
+        {view === 'detail' && detail && <Detail d={detail} lang={lang} results={results} onCopy={copy} onToast={toast} onOpen={openDetail} onNav={(no) => openByNumber(detail.h.book, no, false).then(() => window.history.replaceState({ view: 'detail' }, '', `/?h=${detail.h.book}:${no}`))} />}
         {view === 'detail' && !detail && <div className="loading-row"><span className="spinner dark" />Memuat hadis…</div>}
 
         {view === 'books' && (
@@ -486,7 +488,7 @@ export default function PublicApp() {
             <div className="card" style={{ overflow: 'hidden' }}>
               {books.map((b) => <div key={b.code} className="hist" style={{ cursor: 'default' }}><span className="t">{b.name}</span><b style={{ color: 'var(--primary)' }}>{b.total.toLocaleString('id-ID')}</b></div>)}
             </div>
-            <p className="xs" style={{ margin: 0 }}>Data: <a href="https://github.com/fawazahmed0/hadith-api" target="_blank" rel="noopener noreferrer">fawazahmed0/hadith-api</a> (Unlicense), <a href="https://github.com/gadingnst/hadith-api" target="_blank" rel="noopener noreferrer">gadingnst/hadith-api</a> (MIT; Sunan ad-Darimi dan sebagian Musnad Ahmad), dan <a href="https://github.com/AhmedBaset/hadith-json" target="_blank" rel="noopener noreferrer">AhmedBaset/hadith-json</a> (sunnah.com; al-Adab al-Mufrad, asy-Syama&apos;il, Riyadhus Shalihin, Bulughul Maram, Misykat), dengan perbaikan oleh tim editor. Pencarian lewat terjemahan Indonesia hanya mencakup terjemahan yang tersedia dan sudah diperiksa.</p>
+            <p className="xs" style={{ margin: 0 }}>Data: <a href="https://github.com/fawazahmed0/hadith-api" target="_blank" rel="noopener noreferrer">fawazahmed0/hadith-api</a> (Unlicense), Maktabah Syamilah (Musnad Ahmad ed. ar-Risalah dengan catatan Syu&apos;aib al-Arna&apos;uth; Sunan ad-Darimi ed. Husain Salim Asad), terjemahan pelengkap dari <a href="https://github.com/gadingnst/hadith-api" target="_blank" rel="noopener noreferrer">gadingnst/hadith-api</a> (MIT), dan <a href="https://github.com/AhmedBaset/hadith-json" target="_blank" rel="noopener noreferrer">AhmedBaset/hadith-json</a> (sunnah.com; al-Adab al-Mufrad, asy-Syama&apos;il, Riyadhus Shalihin, Bulughul Maram, Misykat), dengan perbaikan oleh tim editor. Pencarian lewat terjemahan Indonesia hanya mencakup terjemahan yang tersedia dan sudah diperiksa.</p>
           </section>
         )}
       </main>
@@ -613,10 +615,11 @@ function ResultCard({ r, lang, onCopy, onOpen }: { r: Result; lang: Lang; onCopy
   );
 }
 
-function Detail({ d, lang, results, onCopy, onOpen, onNav }: {
-  d: DetailState; lang: Lang; results: Result[]; onCopy: (s: string, m?: string) => void; onOpen: (r: Result) => void; onNav: (no: string) => void;
+function Detail({ d, lang, results, onCopy, onToast, onOpen, onNav }: {
+  d: DetailState; lang: Lang; results: Result[]; onCopy: (s: string, m?: string) => void; onToast: (m: string) => void; onOpen: (r: Result) => void; onNav: (no: string) => void;
 }) {
   const { h, r } = d;
+  const [sharing, setSharing] = useState(false);
   const w = words(h.textAr);
   const arMark = !!r && lang === 'ar' && r.wStart >= 0;
   const qi = w.findIndex((x) => /["«“]/.test(x));
@@ -641,15 +644,17 @@ function Detail({ d, lang, results, onCopy, onOpen, onNav }: {
   const idHits = new Set(r && lang === 'id' ? r.hitWords || [] : []);
   return (
     <section className="view" data-view="detail">
+      {sharing && <ShareHadith h={h} onClose={() => setSharing(false)} onToast={onToast} />}
       <div id="detail" style={{ display: 'contents' }}>
         <div className="dmain">
           <div className="dhero">
             <span className="arname">{h.bookAr}</span>
             <div className="k">{h.bookName}</div>
             <div className="no"><small>No.</small>{h.no}</div>
+            <button className="dshare" onClick={() => setSharing(true)} aria-label="Bagikan hadis ini sebagai gambar">{I.share}Bagikan</button>
             <div className="s">{h.section || '—'}</div>
             <div className="pillrow">
-              {h.sectionNo != null && <span className="pill">Kitab ke-{h.sectionNo}{h.inSectionNo != null ? `, hadis ke-${h.inSectionNo}` : ''}</span>}
+              {!!h.sectionNo && <span className="pill">Kitab ke-{h.sectionNo}{h.inSectionNo != null ? `, hadis ke-${h.inSectionNo}` : ''}</span>}
               {h.altNo && <span className="pill">{h.altNo}</span>}
               {r && <span className="pill">{lang === 'id' ? 'Relevansi' : 'Kecocokan'} {Math.round(r.score * 100)}%</span>}
             </div>
@@ -667,7 +672,7 @@ function Detail({ d, lang, results, onCopy, onOpen, onNav }: {
           <div className="card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 8 }}>
             <span className="label">Terjemahan</span>
             {h.textId
-              ? <><p style={{ margin: 0, fontSize: 15, lineHeight: 1.75, color: 'var(--ink2)' }}><IdWords text={h.textId} hits={idHits} /></p><span className="xs">Terjemahan dari dataset {h.book === 'darimi' || h.book === 'ahmad' ? 'gadingnst/hadith-api' : 'hadith-api'}{h.book === 'muslim' ? ', sudah diperiksa editor' : ''}.</span></>
+              ? <><p style={{ margin: 0, fontSize: 15, lineHeight: 1.75, color: 'var(--ink2)' }}><IdWords text={h.textId} hits={idHits} /></p></>
               : <p className="xs" style={{ margin: 0 }}>Terjemahan untuk hadis ini belum tersedia atau belum diperiksa.</p>}
           </div>
           <nav className="navpair" aria-label="Hadis sebelum dan sesudah">
@@ -689,6 +694,7 @@ function Detail({ d, lang, results, onCopy, onOpen, onNav }: {
               <button className="btn primary grow" style={{ height: 46, fontSize: 14 }} onClick={() => onCopy(h.citation)}>{I.copy}Salin rujukan</button>
               <button className="btn ghost" aria-label="Salin tautan halaman ini" onClick={() => onCopy(window.location.origin + `/?h=${h.book}:${h.hadithNo}`, 'Tautan disalin')}>Tautan</button>
             </div>
+            <button className="btn ghost" style={{ height: 46, fontSize: 14, width: '100%', marginTop: 8 }} onClick={() => setSharing(true)}>{I.share}Bagikan sebagai gambar</button>
           </div>
           {others.length > 0 && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>

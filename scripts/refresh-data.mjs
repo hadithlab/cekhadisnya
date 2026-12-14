@@ -10,6 +10,8 @@ import { BOOKS, DATA_DIR, fetchRemoteBook } from '../lib/seed.mjs';
 const only = process.argv.slice(2);
 fs.mkdirSync(DATA_DIR, { recursive: true });
 for (const b of BOOKS.filter((x) => !only.length || only.includes(x.code))) {
+  // Ahmad & Darimi dibuat dari indeks Syamilah (scripts/convert-shamela.mjs); jangan ditimpa versi OpenITI tanpa harakat
+  if (b.shamela && !only.includes(b.code)) { console.log(`  ${b.name_id}: dilewati (data dari Syamilah; sebut namanya untuk memakai salinan OpenITI)`); continue; }
   process.stdout.write(`  ${b.name_id} (${b.src})… `);
   const doc = await fetchRemoteBook(b.code);
   const gz = zlib.gzipSync(JSON.stringify(doc), { level: 9 });

@@ -14,7 +14,7 @@ interface Revision { id: string; action: string; before: Record<string, unknown>
 interface Section { section_no: number; name: string }
 interface Book { code: string; name_id: string; translation_enabled: boolean }
 
-const COMMON_GRADERS = ['Al-Albani', 'Shuaib Al Arnaut', 'Zubair Ali Zai', 'Muhyiddin Abdul Hamid', 'Ahmad Muhammad Shakir'];
+const COMMON_GRADERS = ['Shuaib Al Arnaut', 'Zubair Ali Zai', 'Muhyiddin Abdul Hamid', 'Ahmad Muhammad Shakir'];
 const EMPTY: Form = { book: '', hadith_no: '', arabic_no: '', section_no: '', in_section_no: '', text_ar: '', text_id: '', id_checked: false, grades: [], notes: '', status: 'edited', hidden: false };
 
 function toForm(h: Record<string, unknown>): Form {

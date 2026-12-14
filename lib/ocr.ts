@@ -26,11 +26,19 @@ export async function readImage(bytes: Buffer, mime: string): Promise<{ text: st
   if (provider === 'gemini') {
     const model = process.env.GEMINI_MODEL || 'gemini-3.6-flash';
     const base = process.env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com';
-    const res = await fetch(`${base}/v1beta/models/${model}:generateContent`, {
+    // Menyalin teks tidak butuh penalaran: matikan "thinking" (bawaan Gemini 3.x = medium/high, penyebab utama lambat).
+    const thinking = process.env.GEMINI_THINKING || 'minimal';
+    const call = (withThinking: boolean) => fetch(`${base}/v1beta/models/${model}:generateContent`, {
       method: 'POST', signal: ctrl,
       headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY! },
-      body: JSON.stringify({ contents: [{ role: 'user', parts: [{ inline_data: { mime_type: mime, data: b64 } }, { text: PROMPT }] }] }),
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ inline_data: { mime_type: mime, data: b64 } }, { text: PROMPT }] }],
+        generationConfig: { temperature: 0, maxOutputTokens: 4096, ...(withThinking ? { thinkingConfig: { thinkingLevel: thinking } } : {}) },
+      }),
     });
+    let res = await call(thinking !== 'default');
+    // model lama/lain yang tidak mengenal thinkingLevel: ulangi tanpa pengaturan itu
+    if (res.status === 400 && thinking !== 'default') res = await call(false);
     if (!res.ok) throw new OcrError(`Layanan OCR (Gemini) menolak permintaan: ${res.status}`);
     const data = await res.json();
     text = (data.candidates?.[0]?.content?.parts || []).map((p: { text?: string }) => p.text || '').join('');
@@ -40,7 +48,7 @@ export async function readImage(bytes: Buffer, mime: string): Promise<{ text: st
       method: 'POST', signal: ctrl,
       headers: { 'content-type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY!, 'anthropic-version': '2023-06-01' },
       body: JSON.stringify({
-        model, max_tokens: 2000,
+        model, max_tokens: 2000, temperature: 0,
         messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: mime, data: b64 } }, { type: 'text', text: PROMPT }] }],
       }),
     });
