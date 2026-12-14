@@ -18,7 +18,7 @@ const EXAMPLES = [
   { label: 'Indonesia: amal tergantung niat', text: 'amal tergantung niat' },
   { label: 'Indonesia: jangan marah', text: 'janganlah kamu marah' },
 ];
-const TITLES: Record<View, string> = { home: 'Cek Hadis', read: 'Periksa teks', results: 'Hasil', empty: 'Hasil', detail: 'Detail hadis', about: 'Tentang', books: 'Kitab', history: 'Riwayat' };
+const TITLES: Record<View, string> = { home: 'cekhadisnya', read: 'Periksa teks', results: 'Hasil', empty: 'Hasil', detail: 'Detail hadis', about: 'Tentang', books: 'Kitab', history: 'Riwayat' };
 const TABS: { v: View; label: string; icon: keyof typeof I }[] = [
   { v: 'home', label: 'Cari', icon: 'search' }, { v: 'books', label: 'Kitab', icon: 'books' }, { v: 'history', label: 'Riwayat', icon: 'clock' }, { v: 'about', label: 'Tentang', icon: 'info' },
 ];
@@ -26,7 +26,7 @@ const TAB_OF: Record<View, View> = { home: 'home', read: 'home', results: 'home'
 const PASTEL = ['bg1', 'bg2', 'bg3', 'bg4', 'bg5'];
 // kitab penting yang belum ada di dataset awal; otomatis hilang dari daftar bila sudah ditambahkan lewat dashboard
 const NOT_COVERED = [
-  { key: 'ahmad', label: 'Musnad Ahmad' }, { key: 'darimi', label: 'Sunan ad-Darimi' }, { key: 'hakim', label: 'al-Mustadrak al-Hakim' },
+  { key: 'hakim', label: 'al-Mustadrak al-Hakim' }, { key: 'ibnhibban', label: 'Shahih Ibnu Hibban' }, { key: 'ibnkhuzaimah', label: 'Shahih Ibnu Khuzaimah' },
   { key: 'baihaqi', label: 'Sunan al-Baihaqi' }, { key: 'thabarani', label: "Mu'jam ath-Thabarani" },
 ];
 interface Recent { q: string; at: number; n: number }
@@ -274,14 +274,14 @@ export default function PublicApp() {
           {!isTop && <button className="iconbtn" aria-label="Kembali" onClick={back} style={{ marginLeft: -10 }}>{I.back}</button>}
           <div className="bar-title">
             {view === 'home' && <small>Assalamu&apos;alaikum</small>}
-            <b>{TITLES[view]}</b>
+            {view === 'home' ? <b className="wordmark"><span>cek</span>hadisnya</b> : <b>{TITLES[view]}</b>}
           </div>
           <span className="spacer" />
           <nav className="topnav" aria-label="Menu utama">
             {TABS.map((t) => <button key={t.v} aria-current={tab === t.v ? 'page' : undefined} onClick={() => goTab(t.v)}>{t.label}</button>)}
           </nav>
           <button className="iconbtn" aria-label="Coba contoh pencarian" onClick={() => openText(EXAMPLES[Math.floor(Math.random() * 3)].text)}>{I.sparkle}</button>
-          <span className="avatar" aria-hidden="true">IH</span>
+          <button className="logo-btn" aria-label="cekhadisnya — beranda" onClick={() => goTab('home')}><img src="/brand/logo-mark.svg" alt="" width={38} height={38} /></button>
         </div>
       </header>
 
@@ -428,7 +428,7 @@ export default function PublicApp() {
               </ol>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <h2 style={{ margin: 0, fontSize: 16, fontWeight: 800 }}>Belum tercakup di Inihadisnya</h2>
+              <h2 style={{ margin: 0, fontSize: 16, fontWeight: 800 }}>Belum tercakup di cekhadisnya</h2>
               <div className="chips">{notCovered.map((m) => <span key={m.key} className="dash">{m.label}</span>)}<span className="dash">dan lainnya</span></div>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -480,17 +480,17 @@ export default function PublicApp() {
           <section className="view" data-view="about">
             <div className="hero">
               <h2>Takhrij awal, dalam hitungan detik</h2>
-              <p style={{ marginBottom: 0 }}>Inihadisnya memberi tahu di kitab mana sebuah teks hadis tercatat, lengkap dengan nomor, bab, dan derajat dari para muhaqqiq bila tersedia.</p>
+              <p style={{ marginBottom: 0 }}>cekhadisnya memberi tahu di kitab mana sebuah teks hadis tercatat, lengkap dengan nomor, bab, dan derajat dari para muhaqqiq bila tersedia.</p>
             </div>
             <div className="notice warn">{I.warn}<span><strong>Bukan takhrij lengkap.</strong> Cakupan hanya {books.length || 10} koleksi di bawah ini. &quot;Tidak ditemukan&quot; tidak sama dengan &quot;palsu&quot;.</span></div>
             <div className="card" style={{ overflow: 'hidden' }}>
               {books.map((b) => <div key={b.code} className="hist" style={{ cursor: 'default' }}><span className="t">{b.name}</span><b style={{ color: 'var(--primary)' }}>{b.total.toLocaleString('id-ID')}</b></div>)}
             </div>
-            <p className="xs" style={{ margin: 0 }}>Data: <a href="https://github.com/fawazahmed0/hadith-api" target="_blank" rel="noopener noreferrer">fawazahmed0/hadith-api</a> (Unlicense), dengan perbaikan oleh tim editor. Pencarian lewat terjemahan Indonesia hanya mencakup terjemahan yang tersedia dan sudah diperiksa.</p>
+            <p className="xs" style={{ margin: 0 }}>Data: <a href="https://github.com/fawazahmed0/hadith-api" target="_blank" rel="noopener noreferrer">fawazahmed0/hadith-api</a> (Unlicense), <a href="https://github.com/gadingnst/hadith-api" target="_blank" rel="noopener noreferrer">gadingnst/hadith-api</a> (MIT; Sunan ad-Darimi dan sebagian Musnad Ahmad), dan <a href="https://github.com/AhmedBaset/hadith-json" target="_blank" rel="noopener noreferrer">AhmedBaset/hadith-json</a> (sunnah.com; al-Adab al-Mufrad, asy-Syama&apos;il, Riyadhus Shalihin, Bulughul Maram, Misykat), dengan perbaikan oleh tim editor. Pencarian lewat terjemahan Indonesia hanya mencakup terjemahan yang tersedia dan sudah diperiksa.</p>
           </section>
         )}
       </main>
-      <footer className="footer">Inihadisnya · alat bantu takhrij awal. Selalu periksa rujukan ke kitab aslinya.</footer>
+      <footer className="footer">cekhadisnya · alat bantu takhrij awal. Selalu periksa rujukan ke kitab aslinya.</footer>
       <nav className="tabbar" aria-label="Menu utama">
         <div className="tabbar-in">
           {TABS.map((t) => (
@@ -667,7 +667,7 @@ function Detail({ d, lang, results, onCopy, onOpen, onNav }: {
           <div className="card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 8 }}>
             <span className="label">Terjemahan</span>
             {h.textId
-              ? <><p style={{ margin: 0, fontSize: 15, lineHeight: 1.75, color: 'var(--ink2)' }}><IdWords text={h.textId} hits={idHits} /></p><span className="xs">Terjemahan dari dataset hadith-api{h.book === 'muslim' ? ', sudah diperiksa editor' : ''}.</span></>
+              ? <><p style={{ margin: 0, fontSize: 15, lineHeight: 1.75, color: 'var(--ink2)' }}><IdWords text={h.textId} hits={idHits} /></p><span className="xs">Terjemahan dari dataset {h.book === 'darimi' || h.book === 'ahmad' ? 'gadingnst/hadith-api' : 'hadith-api'}{h.book === 'muslim' ? ', sudah diperiksa editor' : ''}.</span></>
               : <p className="xs" style={{ margin: 0 }}>Terjemahan untuk hadis ini belum tersedia atau belum diperiksa.</p>}
           </div>
           <nav className="navpair" aria-label="Hadis sebelum dan sesudah">

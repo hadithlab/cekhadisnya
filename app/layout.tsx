@@ -2,10 +2,15 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Inihadisnya — Hadis ini ada di kitab apa?',
+  // alamat situs untuk gambar pratinjau tautan (WhatsApp, dsb.); di Vercel terisi otomatis
+  ...(process.env.SITE_URL ? { metadataBase: new URL(process.env.SITE_URL) } : {}),
+  title: 'cekhadisnya — Hadis ini ada di kitab apa?',
   description: 'Unggah screenshot atau ketik teks hadis (Arab/Indonesia), lalu temukan kitab, nomor, bab, dan derajatnya di 10 koleksi hadis.',
+  applicationName: 'cekhadisnya',
+  openGraph: { siteName: 'cekhadisnya', title: 'cekhadisnya — Hadis ini ada di kitab apa?', description: 'Unggah screenshot atau ketik teks hadis, temukan kitab, nomor, bab, dan derajatnya.', locale: 'id_ID', type: 'website' },
+  twitter: { card: 'summary_large_image' },
 };
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#1F4D3A' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#4D7854' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

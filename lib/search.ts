@@ -1,7 +1,7 @@
 import { sql } from './db';
 import { prepareArabicQuery, scoreArabic, isArabicText, looseKey } from './text/arabic.mjs';
 import { idQueryTokens, scoreIndo } from './text/indo.mjs';
-import { HADITH_COLS, HADITH_FROM, toPublic, type HadithRow } from './hadith';
+import { HADITH_COLS, HADITH_FROM, toPublic, rankResults, type HadithRow } from './hadith';
 
 export type Label = 'cocok' | 'mirip' | 'lemah';
 const labelOf = (s: number): Label => (s >= 0.85 ? 'cocok' : s >= 0.6 ? 'mirip' : 'lemah');
@@ -68,7 +68,7 @@ async function searchArabic(raw: string, opts: { strip?: boolean; books?: string
     if (!s || s.score < 0.4) continue;
     results.push({ ...toPublic(r), score: s.score, label: labelOf(s.score), wStart: s.wStart, wEnd: s.wEnd, missing: s.missing, variants: s.variants });
   }
-  results.sort((a, b) => b.score - a.score);
+  rankResults(results, rows);
   return { lang: 'ar' as const, query: q.qNorm, results: results.slice(0, 80) };
 }
 
@@ -109,7 +109,7 @@ async function searchIndonesian(raw: string, opts: { books?: string[] }) {
     if (!s || s.score < 0.4) continue;
     results.push({ ...toPublic(r), score: s.score, label: labelOf(s.score), wStart: s.wStart, wEnd: s.wEnd, hitWords: s.hitWords, missing: s.missing.map((m) => qWords[m] || m), variants: [] as string[] });
   }
-  results.sort((a, b) => b.score - a.score);
+  rankResults(results, rows);
   return { lang: 'id' as const, qWords, results: results.slice(0, 80) };
 }
 

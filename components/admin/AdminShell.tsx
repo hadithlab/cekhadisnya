@@ -21,7 +21,7 @@ export default function AdminShell({ user, children }: { user: User; children: R
   return (
     <div className="adm">
       <aside className="adm-side">
-        <Link href="/admin" className="adm-brand"><span>Inihadisnya<small>DASHBOARD DATA</small></span></Link>
+        <Link href="/admin" className="adm-brand"><img src="/brand/logo-mark.svg" alt="" width={34} height={34} /><span>cekhadisnya<small>DASHBOARD DATA</small></span></Link>
         <nav className="adm-nav">
           {items.map((n) => <Link key={n.href} href={n.href} aria-current={active(n) ? 'page' : undefined}>{n.label}</Link>)}
         </nav>
@@ -31,7 +31,7 @@ export default function AdminShell({ user, children }: { user: User; children: R
         </div>
       </aside>
       <div className="adm-top">
-        <div className="r1"><b>Inihadisnya · Dashboard</b><button onClick={logout}>Keluar</button></div>
+        <div className="r1"><b>cekhadisnya · Dashboard</b><button onClick={logout}>Keluar</button></div>
         <nav>{items.map((n) => <Link key={n.href} href={n.href} aria-current={active(n) ? 'page' : undefined}>{n.label}</Link>)}</nav>
       </div>
       <main className="adm-main">{children}</main>

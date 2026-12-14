@@ -1,8 +1,8 @@
-# Inihadisnya — Spesifikasi Aplikasi
+# cekhadisnya — Spesifikasi Aplikasi
 
 > Aplikasi web untuk melacak sebuah teks hadis ada di kitab apa, cukup dengan mengunggah *screenshot* teks hadisnya.
 > Sumber data: [fawazahmed0/hadith-api](https://github.com/fawazahmed0/hadith-api) (lisensi *Unlicense*).
-> Nama aplikasi: **Inihadisnya**.
+> Nama aplikasi: **cekhadisnya**.
 
 ---
 
@@ -10,15 +10,15 @@
 
 Banyak teks hadis beredar di media sosial dalam bentuk gambar: potongan matan berbahasa Arab, kadang tanpa sanad, tanpa nomor, tanpa nama kitab. Untuk memeriksanya, orang harus mengetik ulang teks Arab itu ke mesin pencari atau Maktabah Syamilah. Itu lambat, apalagi bagi yang tidak lancar mengetik Arab.
 
-Inihadisnya memotong jalan itu: **unggah gambar → teks Arab dibaca otomatis (OCR) → dicocokkan ke 10 koleksi hadis → muncul daftar kitab, nomor hadis, bab, dan derajatnya.**
+cekhadisnya memotong jalan itu: **unggah gambar → teks Arab dibaca otomatis (OCR) → dicocokkan ke 17 kitab hadis → muncul daftar kitab, nomor hadis, bab, dan derajatnya.**
 
 **Yang ingin dicapai**
 - Pengguna awam bisa tahu dalam < 15 detik apakah sebuah teks hadis tercatat di kitab-kitab induk yang tersedia.
 - Mahasiswa dan peneliti hadis mendapat titik awal takhrij (*takhrij awal*): kitab, nomor, bab, dan *grade* dari para muhaqqiq.
 
 **Batas yang harus dikatakan jujur di aplikasi**
-- Ini **bukan takhrij lengkap**. Cakupannya hanya 10 koleksi di dataset (lihat §3). *Musnad Ahmad*, *Sunan ad-Darimi*, *Mustadrak al-Hakim*, *Sunan al-Baihaqi*, dan kitab lain **tidak ada** di dataset ini.
-- "Tidak ditemukan" **bukan** berarti hadisnya palsu; artinya tidak ada di 10 koleksi tersebut, atau redaksinya berbeda terlalu jauh (riwayat bil makna).
+- Ini **bukan takhrij lengkap**. Cakupannya 17 kitab di data bawaan (lihat `data/hadith/README.md`). *Musnad Ahmad* baru sebagian (±4.300 hadis). *Mustadrak al-Hakim*, *Sunan al-Baihaqi*, dan kitab lain **tidak ada** di dataset ini.
+- "Tidak ditemukan" **bukan** berarti hadisnya palsu; artinya tidak ada di 17 kitab tersebut, atau redaksinya berbeda terlalu jauh (riwayat bil makna).
 - Hasil OCR bisa keliru; pengguna selalu diberi kesempatan mengoreksi teks sebelum pencarian.
 
 ---
@@ -295,7 +295,7 @@ CREATE INDEX hadiths_id_fts ON hadiths USING GIN (to_tsvector('simple', coalesce
 ## 10. Struktur Proyek
 
 ```
-inihadisnya/
+cekhadisnya/
 ├─ app/
 │  ├─ page.tsx                 # beranda / unggah
 │  ├─ baca/page.tsx            # koreksi teks OCR

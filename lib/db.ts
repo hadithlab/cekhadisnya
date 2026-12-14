@@ -7,7 +7,7 @@ export const hasDbUrl = () => !!resolveDbUrl();
 
 export const sql =
   globalThis.__sql ??
-  postgres(resolveDbUrl() || 'postgres://localhost/inihadisnya', {
+  postgres(resolveDbUrl() || 'postgres://localhost/cekhadisnya', {
     prepare: false, // aman untuk pooler (Supabase/Neon)
     max: Number(process.env.DB_POOL_MAX || (process.env.VERCEL ? 1 : 5)),
     idle_timeout: 20,

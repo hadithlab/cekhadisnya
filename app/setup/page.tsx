@@ -45,7 +45,8 @@ export default function Setup() {
     <div className="setup-page">
       <div style={{ width: '100%', maxWidth: 620, display: 'flex', flexDirection: 'column', gap: 14, padding: '20px 0 60px' }}>
         <div>
-          <h1 style={{ margin: 0, fontSize: 26 }}>Setup Inihadisnya</h1>
+          <img src="/brand/logo-mark.svg" alt="" width={48} height={48} style={{ display: 'block', marginBottom: 12 }} />
+          <h1 style={{ margin: 0, fontSize: 26 }}>Setup cekhadisnya</h1>
           <p className="adm-sub" style={{ margin: '4px 0 0' }}>Tiga langkah, semuanya dari halaman ini.</p>
         </div>
 
@@ -87,7 +88,7 @@ export default function Setup() {
             </>)}
 
             {stepBox(3, 'Impor data hadis', <>
-              <p className="hint" style={{ margin: 0 }}>Mengunduh 10 kitab dari hadith-api lalu memasukkannya ke basis data. Butuh sekitar 1–3 menit; biarkan halaman ini terbuka.</p>
+              <p className="hint" style={{ margin: 0 }}>Memasukkan 17 kitab dari berkas data bawaan aplikasi (tanpa mengunduh dari internet) ke basis data. Butuh sekitar 1–3 menit; biarkan halaman ini terbuka.</p>
               <ImportPanel compact onDone={() => setImported(true)} />
             </>)}
 

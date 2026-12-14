@@ -16,5 +16,5 @@ export async function GET(req: Request) {
   const cols = ['book', 'hadith_no', 'arabic_no', 'section_no', 'in_section_no', 'status', 'hidden', 'id_checked', 'text_ar', 'text_id', 'grades', 'notes', 'updated_at', 'updated_by'];
   const esc = (v: unknown) => { const s = v == null ? '' : v instanceof Date ? v.toISOString() : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
   const csv = '﻿' + [cols.join(','), ...rows.map((r) => cols.map((c) => esc((r as Record<string, unknown>)[c])).join(','))].join('\n');
-  return new Response(csv, { headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': `attachment; filename="inihadisnya-suntingan${book ? '-' + book : ''}.csv"` } });
+  return new Response(csv, { headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': `attachment; filename="cekhadisnya-suntingan${book ? '-' + book : ''}.csv"` } });
 }

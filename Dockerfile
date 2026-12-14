@@ -1,4 +1,4 @@
-# ---- Inihadisnya: image produksi ----
+# ---- cekhadisnya: image produksi ----
 FROM node:22-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
@@ -21,6 +21,7 @@ COPY --from=build /app/public ./public
 # skrip basis data (schema, seed, buat admin) ikut dibawa agar bisa dijalankan di dalam container
 COPY --from=build /app/scripts ./scripts
 COPY --from=build /app/db ./db
+COPY --from=build /app/data ./data
 COPY --from=build /app/lib/text ./lib/text
 USER app
 EXPOSE 3000

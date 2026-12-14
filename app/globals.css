@@ -1,6 +1,6 @@
 @font-face{font-family:'Uthmanic Hafs';src:url('/fonts/KFGQPC-Uthmanic-Script-HAFS.otf') format('opentype');font-display:swap;font-weight:400;font-style:normal;unicode-range:U+0600-060B,U+060D-061A,U+061C-061E,U+0620-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDF9,U+FDFB-FDFF,U+FE70-FEFF}
 /* Tanda baca Arab (، ؛ ؟) dan ﷺ sengaja tidak memakai font Uthmani: di font itu koma Arab tampil seperti penanda akhir ayat. */
-/* ===== Inihadisnya — gaya "sage" (kartu putih membulat, hijau lembut, aksen pastel) ===== */
+/* ===== cekhadisnya — gaya "sage" (kartu putih membulat, hijau lembut, aksen pastel) ===== */
 :root{
   --bg:#F4F6F1; --surface:#FFFFFF; --line:#E6EAE2; --line2:#D8DED3; --soft:#EEF2EA;
   --ink:#1F2A22; --ink2:#2F3A32; --muted:#57625A; --muted2:#66706A;
@@ -30,6 +30,10 @@ header.bar{position:sticky;top:0;z-index:5;background:rgba(244,246,241,.92);back
 .bar .spacer{flex:1}
 .iconbtn{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;border:none;background:transparent;border-radius:50%;cursor:pointer;color:var(--ink)}
 .iconbtn:hover{background:var(--soft)}
+.logo-btn{width:38px;height:38px;padding:0;border:0;background:none;cursor:pointer;flex:none;border-radius:11px;box-shadow:0 4px 12px rgba(77,120,84,.25)}
+.logo-btn img{display:block;width:38px;height:38px}
+.wordmark{letter-spacing:-.4px;font-weight:800}
+.wordmark span{color:var(--primary);font-weight:600}
 .avatar{width:38px;height:38px;border-radius:50%;background:var(--sage);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none}
 .topnav{display:none}
 main{padding:4px 20px 28px;flex:1}

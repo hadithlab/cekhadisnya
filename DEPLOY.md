@@ -1,6 +1,6 @@
-# Panduan Deploy Inihadisnya
+# Panduan Deploy cekhadisnya
 
-Ada dua cara memasang Inihadisnya. Pilih satu.
+Ada dua cara memasang cekhadisnya. Pilih satu.
 
 | | **A. Vercel + Supabase** | **B. VPS sendiri (mis. Lightsail) + Docker** |
 |---|---|---|
@@ -9,7 +9,7 @@ Ada dua cara memasang Inihadisnya. Pilih satu.
 | Basis data | Supabase (PostgreSQL terkelola) | PostgreSQL di container yang sama |
 | HTTPS | Otomatis | Lewat Nginx + Certbot (langkah B7) |
 
-Ukuran basis data setelah diimpor sekitar **140 MB** (36.104 hadis, beserta indeks). Ukuran ini masih muat di paket gratis Supabase.
+Ukuran basis data setelah diimpor sekitar **230 MB** (53.177 hadis dari 17 kitab, beserta indeks). Ukuran ini masih muat di paket gratis Supabase.
 
 **Kunci untuk membaca screenshot (OCR) bersifat opsional.** Tanpa kunci ini situs tetap jalan; hanya fitur unggah gambar yang meminta pengguna mengetik teksnya. Pilih salah satu: **Gemini** (buat kunci di Google AI Studio, isi `GEMINI_API_KEY`) atau **Claude** (buat kunci di Anthropic Console, isi `ANTHROPIC_API_KEY`).
 
@@ -21,7 +21,7 @@ Yang Anda perlukan hanya akun **GitHub**, **Supabase**, dan **Vercel** (masuk ke
 
 ### Langkah 1 — Buat basis data di Supabase (±3 menit)
 1. Buka supabase.com, lalu klik **New project**.
-2. Isi **Name**: `inihadisnya`. Di **Database Password**, klik *Generate a password*, lalu **salin dan simpan sandinya**. Sandi ini nanti dipakai sebagai kode setup.
+2. Isi **Name**: `cekhadisnya`. Di **Database Password**, klik *Generate a password*, lalu **salin dan simpan sandinya**. Sandi ini nanti dipakai sebagai kode setup.
 3. **Region**: pilih *Southeast Asia (Singapore)*, lalu klik **Create new project** dan tunggu hingga selesai.
 4. Klik tombol **Connect** di bagian atas halaman proyek, pilih **Transaction pooler**, lalu salin alamatnya. Bentuknya seperti ini:
    ```
@@ -32,12 +32,17 @@ Yang Anda perlukan hanya akun **GitHub**, **Supabase**, dan **Vercel** (masuk ke
 Hanya itu yang perlu dilakukan di Supabase. Anda tidak perlu membuka SQL Editor atau mengaktifkan ekstensi, karena semuanya dikerjakan otomatis di Langkah 4.
 
 ### Langkah 2 — Unggah kode ke GitHub (±3 menit)
-1. Di github.com, klik **New repository**, beri nama `inihadisnya`, pilih **Private**, lalu klik **Create repository**.
+1. Di github.com, klik **New repository**, beri nama `cekhadisnya`, pilih **Private**, lalu klik **Create repository**.
 2. Di halaman repositori yang masih kosong, klik **uploading an existing file**.
-3. Ekstrak `inihadisnya.zip` di komputer, buka folder `inihadisnya`, lalu **seret seluruh isinya** (bukan folder luarnya) ke halaman GitHub. Jumlahnya 84 file, masih di bawah batas unggah GitHub (100 file sekali unggah). Klik **Commit changes**.
+3. Ekstrak `cekhadisnya.zip` di komputer dan buka foldernya. GitHub membatasi 100 file sekali unggah, sedangkan proyek ini berisi 111 file, jadi unggah dalam **dua kali**:
+   - **Unggahan pertama:** pilih semua isi folder **kecuali folder `data`**, seret ke halaman GitHub, lalu klik **Commit changes**.
+   - **Unggahan kedua:** di halaman repositori klik **Add file › Upload files**, seret **folder `data`** (utuh, beserta isinya), lalu klik **Commit changes**.
+   - Periksa: repositori harus punya folder `data/hadith` berisi 17 berkas `.json.gz` (mis. `bukhari.json.gz`). Inilah data hadisnya, jadi impor tidak perlu mengunduh dari hadith-api lagi.
+
+> **Sudah punya repositori dari versi sebelumnya?** Cukup unggah ulang dengan cara yang sama ke repositori lama (file bernama sama akan diganti). Vercel otomatis deploy ulang setelah setiap *commit*.
 
 ### Langkah 3 — Deploy di Vercel (±3 menit)
-1. Di vercel.com, klik **Add New… › Project**, lalu pilih repositori `inihadisnya` dan klik **Import**.
+1. Di vercel.com, klik **Add New… › Project**, lalu pilih repositori `cekhadisnya` dan klik **Import**.
 2. Buka bagian **Environment Variables**, lalu isi:
 
    | Nama | Nilai | Wajib? |
@@ -46,20 +51,20 @@ Hanya itu yang perlu dilakukan di Supabase. Anda tidak perlu membuka SQL Editor 
    | `GEMINI_API_KEY` | kunci dari Google AI Studio, untuk membaca screenshot | Opsional (bisa diisi belakangan) |
 
    Untuk OCR dengan Claude, isi `ANTHROPIC_API_KEY` sebagai ganti `GEMINI_API_KEY`.
-3. Klik **Deploy** dan tunggu 1–2 menit hingga muncul alamat seperti `inihadisnya.vercel.app`.
+3. Klik **Deploy** dan tunggu 1–2 menit hingga muncul alamat seperti `cekhadisnya.vercel.app`.
 
 ### Langkah 4 — Buka halaman setup (±3 menit)
-Buka **`https://inihadisnya.vercel.app/setup`** (ganti dengan alamat situs Anda), lalu ikuti tiga tombolnya:
+Buka **`https://cekhadisnya.vercel.app/setup`** (ganti dengan alamat situs Anda), lalu ikuti tiga tombolnya:
 1. **Siapkan basis data**: masukkan sandi basis data dari Langkah 1, lalu klik *Siapkan tabel*.
 2. **Buat akun admin**: isi nama, email, dan sandi untuk masuk dashboard.
-3. **Impor data hadis**: klik *Impor semua kitab*. Prosesnya ±1 menit; biarkan halaman tetap terbuka sampai muncul tulisan **Selesai**.
+3. **Impor data hadis**: klik *Impor semua kitab*. Data dibaca dari folder `data/hadith` di aplikasi sendiri, jadi tidak lagi tergantung koneksi ke hadith-api. Prosesnya ±1 menit; biarkan halaman tetap terbuka sampai muncul tulisan **Selesai**.
 
 Situs siap dipakai. Dashboard ada di `/admin`.
 
 > **Keamanan halaman setup:** halaman ini hanya bisa dipakai selama belum ada akun admin, dan hanya oleh orang yang tahu sandi basis data. Setelah akun admin dibuat, halaman setup otomatis terkunci.
 
 ### Cara lebih singkat lagi (opsional): integrasi Supabase di Vercel
-Langkah 1 dan pengisian `DATABASE_URL` bisa dilewati. Caranya, buka **Vercel Marketplace**, cari **Supabase**, klik **Install**, lalu hubungkan ke proyek `inihadisnya`. Vercel akan membuat proyek Supabase dan mengisi variabel seperti `POSTGRES_URL` dan `POSTGRES_PASSWORD` secara otomatis, dan aplikasi ini langsung memakai `POSTGRES_URL`. Setelah itu klik **Redeploy**, lalu lanjut ke Langkah 4. Kode setupnya adalah nilai `POSTGRES_PASSWORD` yang bisa dilihat di **Settings › Environment Variables**.
+Langkah 1 dan pengisian `DATABASE_URL` bisa dilewati. Caranya, buka **Vercel Marketplace**, cari **Supabase**, klik **Install**, lalu hubungkan ke proyek `cekhadisnya`. Vercel akan membuat proyek Supabase dan mengisi variabel seperti `POSTGRES_URL` dan `POSTGRES_PASSWORD` secara otomatis, dan aplikasi ini langsung memakai `POSTGRES_URL`. Setelah itu klik **Redeploy**, lalu lanjut ke Langkah 4. Kode setupnya adalah nilai `POSTGRES_PASSWORD` yang bisa dilihat di **Settings › Environment Variables**.
 
 ### Mengaktifkan OCR belakangan
 Jika `GEMINI_API_KEY` belum diisi saat deploy: buka Vercel, masuk ke **Settings › Environment Variables**, tambahkan kuncinya, lalu buka **Deployments**, klik ⋯ pada deploy terakhir, dan pilih **Redeploy**.
@@ -71,7 +76,7 @@ Jika `GEMINI_API_KEY` belum diisi saat deploy: buka Vercel, masuk ke **Settings 
 - [ ] Masuk ke `/admin`, sunting satu hadis, lalu cek hasilnya di situs.
 
 ### (Opsional) Domain sendiri
-Di Vercel, buka **Settings › Domains › Add**, isi mis. `inihadisnya.id`, lalu ikuti petunjuk DNS yang ditampilkan.
+Di Vercel, buka **Settings › Domains › Add**, isi mis. `cekhadisnya.id`, lalu ikuti petunjuk DNS yang ditampilkan.
 
 ---
 
@@ -89,9 +94,9 @@ sudo usermod -aG docker $USER && exit     # lalu ssh masuk lagi
 
 ### B3. Ambil kode
 ```bash
-sudo mkdir -p /opt/inihadisnya && sudo chown $USER /opt/inihadisnya
-git clone https://github.com/USERNAME/inihadisnya.git /opt/inihadisnya
-cd /opt/inihadisnya
+sudo mkdir -p /opt/cekhadisnya && sudo chown $USER /opt/cekhadisnya
+git clone https://github.com/USERNAME/cekhadisnya.git /opt/cekhadisnya
+cd /opt/cekhadisnya
 ```
 Jika repositori Anda private, gunakan *personal access token* atau *deploy key* GitHub.
 
@@ -127,12 +132,12 @@ docker compose exec app node scripts/create-admin.mjs emailanda@domain.id "Nama 
 Arahkan dulu domain Anda (record **A**) ke IP server. Setelah itu:
 ```bash
 sudo apt install -y nginx certbot python3-certbot-nginx
-sudo nano /etc/nginx/sites-available/inihadisnya
+sudo nano /etc/nginx/sites-available/cekhadisnya
 ```
 Isi file tersebut dengan:
 ```nginx
 server {
-    server_name inihadisnya.id www.inihadisnya.id;
+    server_name cekhadisnya.id www.cekhadisnya.id;
     client_max_body_size 6m;            # batas unggah gambar
     location / {
         proxy_pass http://127.0.0.1:3000;
@@ -145,22 +150,22 @@ server {
 ```
 Lalu aktifkan:
 ```bash
-sudo ln -s /etc/nginx/sites-available/inihadisnya /etc/nginx/sites-enabled/
+sudo ln -s /etc/nginx/sites-available/cekhadisnya /etc/nginx/sites-enabled/
 sudo nginx -t && sudo systemctl reload nginx
-sudo certbot --nginx -d inihadisnya.id -d www.inihadisnya.id
+sudo certbot --nginx -d cekhadisnya.id -d www.cekhadisnya.id
 ```
 > Login dashboard hanya berfungsi lewat **HTTPS**, karena cookie sesi diberi tanda *Secure*. Untuk uji coba sementara tanpa HTTPS, tambahkan `INSECURE_COOKIE=true` ke `.env`, lalu hapus lagi setelah HTTPS aktif.
 
 ### B8. Memperbarui aplikasi
 ```bash
-cd /opt/inihadisnya && git pull && docker compose up -d --build
+cd /opt/cekhadisnya && git pull && docker compose up -d --build
 docker compose exec app node scripts/schema.mjs     # aman diulang; menambah kolom baru bila ada
 ```
 
 ### B9. Cadangan basis data (sangat disarankan)
 Basis data ini menyimpan hasil kerja para editor, jadi buat cadangan harian. Buka `crontab -e`, lalu tambahkan:
 ```cron
-0 2 * * * cd /opt/inihadisnya && docker compose exec -T db pg_dump -U inihadisnya inihadisnya | gzip > /opt/backup-inihadisnya-$(date +\%F).sql.gz
+0 2 * * * cd /opt/cekhadisnya && docker compose exec -T db pg_dump -U cekhadisnya cekhadisnya | gzip > /opt/backup-cekhadisnya-$(date +\%F).sql.gz
 ```
 Simpan juga salinannya di luar server, mis. di Google Drive atau S3.
 
@@ -168,7 +173,7 @@ Simpan juga salinannya di luar server, mis. di Google Drive atau S3.
 
 ## Pemeliharaan
 
-- **Impor ulang dari hadith-api** (mis. saat dataset diperbarui): buka Dashboard › Kitab & bab › *Perbarui semua dari hadith-api*, atau jalankan `npm run seed`. Hadis yang statusnya *Disunting* atau *Terverifikasi* di dashboard **tidak akan ditimpa**.
+- **Memperbarui data dari hadith-api** (mis. saat dataset diperbarui): di komputer, jalankan `npm run data:refresh`, unggah folder `data/hadith` yang berubah ke GitHub, tunggu Vercel deploy ulang, lalu buka Dashboard › Kitab & bab › *Impor ulang semua kitab*. Hadis yang statusnya *Disunting* atau *Terverifikasi* di dashboard **tidak akan ditimpa**.
 - **Ekspor hasil suntingan**: di Dashboard › Data hadis › *Ekspor suntingan (CSV)*. Berguna untuk arsip, atau untuk diusulkan kembali ke repositori hadith-api.
 - **Mengganti model OCR**: isi `GEMINI_MODEL` atau `CLAUDE_MODEL` di environment variables, lalu deploy ulang.
 - **Batas pemakaian**: `RATE_OCR_PER_HOUR` (bawaan 20 per IP per jam) dan `RATE_SEARCH_PER_HOUR` (bawaan 120) menjaga biaya OCR tetap terkendali.
@@ -181,7 +186,7 @@ Simpan juga salinannya di luar server, mis. di Google Drive atau S3.
 | Halaman /setup: "Tidak bisa terhubung ke basis data" | Sandi di `DATABASE_URL` salah, atau `[YOUR-PASSWORD]` belum diganti. Perbaiki, lalu Redeploy. |
 | Halaman /setup: "Kode setup salah" | Isi dengan sandi basis data Supabase, persis sama dengan yang ada di `DATABASE_URL`. |
 | Impor satu kitab gagal | Klik tombol *Impor* di baris kitab itu untuk mengulang. Kitab lain tidak terpengaruh. |
-| Seed gagal mengunduh | Jaringan memblokir `cdn.jsdelivr.net`. Skrip otomatis mencoba `raw.githubusercontent.com`; pastikan salah satunya bisa diakses. |
+| Impor gagal: "berkas data bawaan tidak ditemukan" | Folder `data/hadith` belum ikut terunggah ke GitHub. Pastikan repositori berisi `data/hadith/bukhari.json.gz` dst. (17 berkas), lalu deploy ulang. |
 | Vercel: galat *too many connections* | Pakai alamat **Transaction pooler** (port 6543) dan set `DB_POOL_MAX=1`. |
 | Unggah gambar: "OCR belum dikonfigurasi" | `GEMINI_API_KEY`/`ANTHROPIC_API_KEY` belum diisi di environment variables, atau belum di-deploy ulang setelah diisi. |
 | Tidak bisa masuk dashboard, tanpa pesan galat | Situs diakses lewat HTTP, bukan HTTPS (lihat catatan di B7). |

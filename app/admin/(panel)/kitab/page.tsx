@@ -37,13 +37,13 @@ export default function Books() {
                 <td>{b.total.toLocaleString('id-ID')}</td>
                 <td>{b.sections_named} / {b.sections}</td>
                 <td>{b.translation_enabled ? <span className="pill-s st-verified">Tampil</span> : <span className="pill-s st-edited">Dinonaktifkan</span>}</td>
-                <td className="hint">{b.source === 'manual' ? 'Ditambahkan manual' : 'hadith-api'}</td>
+                <td className="hint">{b.source === 'manual' ? 'Ditambahkan manual' : b.source}</td>
               </tr>))}</tbody>
           </table></div>
         )}
       </div>
       <div className="panel stack" style={{ marginBottom: 20 }}>
-        <h2 style={{ margin: 0 }}>Impor dari hadith-api</h2>
+        <h2 style={{ margin: 0 }}>Impor data bawaan</h2>
         <ImportPanel onDone={load} />
       </div>
       <form className="panel stack" onSubmit={add} style={{ maxWidth: 720 }}>

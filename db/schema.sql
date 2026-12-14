@@ -1,4 +1,4 @@
--- Skema basis data Inihadisnya (PostgreSQL 14+)
+-- Skema basis data cekhadisnya (PostgreSQL 14+)
 -- Aman dijalankan berulang kali.
 
 CREATE EXTENSION IF NOT EXISTS pg_trgm;

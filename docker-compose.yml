@@ -5,13 +5,13 @@ services:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: inihadisnya
-      POSTGRES_USER: inihadisnya
+      POSTGRES_DB: cekhadisnya
+      POSTGRES_USER: cekhadisnya
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?isi POSTGRES_PASSWORD di file .env}
     volumes:
       - dbdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U inihadisnya -d inihadisnya"]
+      test: ["CMD-SHELL", "pg_isready -U cekhadisnya -d cekhadisnya"]
       interval: 5s
       retries: 10
 
@@ -20,7 +20,7 @@ services:
     restart: unless-stopped
     env_file: .env
     environment:
-      DATABASE_URL: postgres://inihadisnya:${POSTGRES_PASSWORD}@db:5432/inihadisnya
+      DATABASE_URL: postgres://cekhadisnya:${POSTGRES_PASSWORD}@db:5432/cekhadisnya
     depends_on:
       db:
         condition: service_healthy

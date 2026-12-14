@@ -6,7 +6,7 @@ import { api } from './api';
 interface B { code: string; name: string; count: number; edited: number }
 type St = 'idle' | 'run' | 'ok' | 'err';
 
-/** Impor/perbarui kitab dari hadith-api satu per satu, dengan progres. */
+/** Impor/perbarui kitab dari berkas data bawaan (data/hadith) satu per satu, dengan progres. */
 export default function ImportPanel({ onDone, compact }: { onDone?: () => void; compact?: boolean }) {
   const [books, setBooks] = useState<B[]>([]);
   const [state, setState] = useState<Record<string, { st: St; msg?: string }>>({});
@@ -53,7 +53,7 @@ export default function ImportPanel({ onDone, compact }: { onDone?: () => void; 
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
         {missing > 0
           ? <button className="b pri" disabled={busy || !books.length} onClick={() => runAll(true)}>{busy ? 'Mengimpor…' : `Impor ${missing === books.length ? 'semua' : missing} kitab`}</button>
-          : <button className="b sec" disabled={busy} onClick={() => runAll(false)}>{busy ? 'Memperbarui…' : 'Perbarui semua dari hadith-api'}</button>}
+          : <button className="b sec" disabled={busy} onClick={() => runAll(false)}>{busy ? 'Memperbarui…' : 'Impor ulang semua kitab'}</button>}
         <span className="hint">{done} dari {books.length || 10} kitab sudah masuk. {compact ? '' : 'Hadis yang sudah disunting tidak akan ditimpa.'}</span>
       </div>
       <div style={{ height: 8, borderRadius: 8, background: 'var(--line)', overflow: 'hidden' }} aria-hidden="true">

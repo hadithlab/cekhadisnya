@@ -19,7 +19,8 @@ export default function Login() {
     <div className="login">
       <form className="panel" onSubmit={submit}>
         <div>
-          <h1 style={{ fontSize: 22, margin: 0 }}>Dashboard Inihadisnya</h1>
+          <img src="/brand/logo-mark.svg" alt="" width={48} height={48} style={{ display: 'block', marginBottom: 12 }} />
+          <h1 style={{ fontSize: 22, margin: 0 }}>Dashboard cekhadisnya</h1>
           <p className="adm-sub" style={{ margin: '4px 0 0' }}>Masuk untuk menyunting data hadis.</p>
         </div>
         {err && <div className="msg err" role="alert">{err}</div>}

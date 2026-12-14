@@ -17,7 +17,7 @@ export default function Overview() {
   return (
     <>
       <h1>Ringkasan</h1>
-      <p className="adm-sub">Data diimpor dari hadith-api. Hadis yang sudah disunting tidak akan ditimpa saat impor ulang.</p>
+      <p className="adm-sub">Data berasal dari hadith-api dan sudah ikut di dalam aplikasi (folder data/hadith). Hadis yang sudah disunting tidak akan ditimpa saat impor ulang.</p>
       <div className="grid-stats">
         <div className="stat"><b>{sum('total').toLocaleString('id-ID')}</b><span>hadis di {d.books.length} kitab</span></div>
         <div className="stat"><b>{sum('edited').toLocaleString('id-ID')}</b><span>disunting</span></div>

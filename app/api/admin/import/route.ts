@@ -28,7 +28,7 @@ export async function POST(req: Request) {
   } catch (e) {
     console.error('import', book, p, e);
     const m = (e as Error).message || '';
-    const hint = /fetch failed|ENOTFOUND|ECONNRESET|404/.test(m) ? ' (gagal mengunduh dari hadith-api; coba lagi sebentar lagi)'
+    const hint = /fetch failed|ENOTFOUND|ECONNRESET|404/.test(m) ? ' (berkas data bawaan tidak ditemukan dan unduhan dari hadith-api gagal; pastikan folder data/hadith ikut terunggah ke GitHub)'
       : /timeout|canceling statement/i.test(m) ? ' (basis data terlalu lama menjawab; coba lagi)'
       : /relation .* does not exist/.test(m) ? ' (tabel belum dibuat; jalankan langkah 1 di /setup)' : '';
     return fail('Gagal mengimpor: ' + m.slice(0, 200) + hint, 502);
