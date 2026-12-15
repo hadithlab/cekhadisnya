@@ -104,7 +104,13 @@ async function downscale(file: File): Promise<Blob> {
 }
 
 // ---------- Komponen utama ----------
-export default function PublicApp() {
+// jumlah koleksi saat ini; dipakai sebelum daftar kitab selesai dimuat
+const BOOK_COUNT = 20;
+
+export default function PublicApp({ scope }: { scope?: string } = {}) {
+  // scope = kode kitab: aplikasi berjalan sebagai halaman khusus satu kitab (/kitab/<kode>)
+  const base = scope ? `/kitab/${scope}` : '/';
+  const link = (book: string, no: string | number) => `${base}?h=${book}:${no}`;
   const [view, setView] = useState<View>('home');
   const [books, setBooks] = useState<BookInfo[]>([]);
   const [ocrReady, setOcrReady] = useState(true);
@@ -125,8 +131,6 @@ export default function PublicApp() {
   const [toastMsg, setToastMsg] = useState('');
   const [isTouch, setIsTouch] = useState(false);
   const [recent, setRecent] = useState<Recent[]>([]);
-  const [pickBook, setPickBook] = useState('');
-  const [numInput, setNumInput] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
   const toastT = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -139,9 +143,9 @@ export default function PublicApp() {
   // navigasi yang ikut tombol kembali peramban
   const go = useCallback((v: View, url?: string) => {
     setView(v);
-    window.history.pushState({ view: v }, '', url ?? (v === 'detail' ? window.location.href : '/'));
+    window.history.pushState({ view: v }, '', url ?? (v === 'detail' ? window.location.href : base));
     window.scrollTo(0, 0);
-  }, []);
+  }, [base]);
 
   useEffect(() => {
     setIsTouch(window.matchMedia('(pointer: coarse)').matches);
@@ -156,6 +160,8 @@ export default function PublicApp() {
     window.history.replaceState({ view: 'home' }, '', window.location.href);
     const onPop = (e: PopStateEvent) => setView((e.state?.view as View) || 'home');
     window.addEventListener('popstate', onPop);
+    const lihat = new URLSearchParams(window.location.search).get('lihat') as View | null;
+    if (lihat && ['books', 'history', 'about'].includes(lihat)) { setView(lihat); window.history.replaceState({ view: lihat }, '', '/'); }
     const h = new URLSearchParams(window.location.search).get('h');
     if (h && /^[a-z0-9_-]+:\d+(\.\d+)?$/.test(h)) {
       const [b, n] = h.split(':');
@@ -202,6 +208,18 @@ export default function PublicApp() {
     return () => document.removeEventListener('paste', onPaste);
   }, [view, handleFile]);
 
+  const openBookTab = (code: string) => { window.open(`/kitab/${code}`, '_blank', 'noopener'); };
+  const scopeBook = scope ? books.find((b) => b.code === scope) : undefined;
+  useEffect(() => { if (scopeBook) document.title = `${scopeBook.name} — cekhadisnya`; }, [scopeBook]);
+  // nomor → buka hadis; selain itu → cari teks Arab/Indonesia di kitab ini
+  const scopedSubmit = (raw: string) => {
+    const q = raw.trim();
+    if (!q) { toast('Isi nomor hadis, teks Arab, atau terjemahan'); return; }
+    const num = q.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+    if (scope && /^\d+(\.\d+)?$/.test(num)) { openByNumber(scope, num, true, true); return; }
+    setText(q); setImage(null); setOcr({ state: 'idle' }); runSearch(q);
+  };
+
   const openText = (t: string) => { setImage(null); setOcr({ state: 'idle' }); setText(t); go('read'); };
 
   // ---------- Pencarian ----------
@@ -210,7 +228,7 @@ export default function PublicApp() {
     if (!q) { toast('Teks masih kosong'); return; }
     setSearching(true);
     try {
-      const res = await fetch('/api/search', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: q, strip }) });
+      const res = await fetch('/api/search', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: q, strip, ...(scope ? { books: [scope] } : {}) }) });
       const d = await res.json();
       if (!res.ok) { toast(d.error || 'Pencarian gagal'); return; }
       setQuery(q); setLang(d.lang); setResults(d.results || []);
@@ -224,7 +242,7 @@ export default function PublicApp() {
       go(strong.length ? 'results' : 'empty');
     } catch { toast('Koneksi terputus. Coba lagi.'); }
     finally { setSearching(false); }
-  }, [go, strip, toast]);
+  }, [go, strip, toast, scope]);
 
   const visible = useMemo(() => results.filter((r) => showWeak || r.label !== 'lemah'), [results, showWeak]);
   const byBook = useMemo(() => {
@@ -247,14 +265,14 @@ export default function PublicApp() {
       if (!res.ok) { toast('Hadis tidak ditemukan'); return false; }
       const d = await res.json();
       setDetail({ h: d.hadith, prev: d.prev, next: d.next });
-      if (push) go('detail', `/?h=${book}:${d.hadith.hadithNo}`);
+      if (push) go('detail', link(book, d.hadith.hadithNo));
       else window.scrollTo(0, 0);
       return true;
     } catch { toast('Koneksi terputus'); return false; }
   }
   const openDetail = (r: Result) => {
     setDetail({ h: r, r });
-    go('detail', `/?h=${r.book}:${r.hadithNo}`);
+    go('detail', link(r.book, r.hadithNo));
     fetch(`/api/hadith/${r.book}/${r.hadithNo}`).then((x) => x.json()).then((d) => setDetail((cur) => cur && cur.h.id === r.id ? { ...cur, prev: d.prev, next: d.next } : cur)).catch(() => {});
   };
 
@@ -263,7 +281,7 @@ export default function PublicApp() {
   };
 
   const back = () => window.history.back();
-  const home = () => { setView('home'); window.history.pushState({ view: 'home' }, '', '/'); window.scrollTo(0, 0); };
+  const home = () => { setView('home'); window.history.pushState({ view: 'home' }, '', base); window.scrollTo(0, 0); };
 
   // hanya dihitung setelah daftar kitab termuat, agar tidak sempat menampilkan kitab yang sebenarnya sudah ada
   const notCovered = books.length ? NOT_COVERED.filter((n) => !books.some((b) => b.code.includes(n.key) || b.name.toLowerCase().includes(n.key))) : [];
@@ -274,7 +292,7 @@ export default function PublicApp() {
   const tab = TAB_OF[view];
   const isTop = view === 'home' || view === 'books' || view === 'history' || view === 'about';
   const pickFile = () => fileRef.current?.click();
-  const goTab = (v: View) => { if (v === 'home') home(); else go(v); };
+  const goTab = (v: View) => { if (scope && v !== 'home') { window.location.href = `/?lihat=${v}`; return; } if (v === 'home') home(); else go(v); };
   return (
     <div className="app">
       <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" className="sr" tabIndex={-1} aria-hidden="true" onChange={(e) => { handleFile(e.target.files?.[0]); e.target.value = ''; }} />
@@ -282,26 +300,56 @@ export default function PublicApp() {
         <div className="bar-in wrap">
           {!isTop && <button className="iconbtn" aria-label="Kembali" onClick={back} style={{ marginLeft: -10 }}>{I.back}</button>}
           <div className="bar-title">
-            {view === 'home' && <small>Assalamu&apos;alaikum</small>}
-            {view === 'home' ? <b className="wordmark"><span>cek</span>hadisnya</b> : <b>{TITLES[view]}</b>}
+            {view === 'home' && <small>{scope ? 'Cari di kitab' : 'Assalamu\'alaikum'}</small>}
+            {view === 'home' ? (scope ? <b>{scopeBook?.short || scopeBook?.name || 'Kitab'}</b> : <b className="wordmark"><span>cek</span>hadisnya</b>) : <b>{TITLES[view]}</b>}
           </div>
           <span className="spacer" />
           <nav className="topnav" aria-label="Menu utama">
             {TABS.map((t) => <button key={t.v} aria-current={tab === t.v ? 'page' : undefined} onClick={() => goTab(t.v)}>{t.label}</button>)}
           </nav>
           <button className="iconbtn" aria-label="Coba contoh pencarian" onClick={() => openText(EXAMPLES[Math.floor(Math.random() * 3)].text)}>{I.sparkle}</button>
-          <button className="logo-btn" aria-label="cekhadisnya — beranda" onClick={() => goTab('home')}><img src="/brand/logo-mark.svg" alt="" width={38} height={38} /></button>
+          <button className="logo-btn" aria-label="cekhadisnya — beranda" onClick={() => { if (scope) window.location.href = '/'; else goTab('home'); }}><img src="/brand/logo-mark.svg" alt="" width={38} height={38} /></button>
         </div>
       </header>
 
       <main className="wrap">
-        {view === 'home' && (
+        {view === 'home' && scope && (
+          <section className="view" data-view="home">
+            <div className="v-hero">
+              <form className="hero" onSubmit={(e) => { e.preventDefault(); scopedSubmit(homeText); }}>
+                <p className="ar-kicker">{scopeBook?.name_ar || ''}</p>
+                <h2>{scopeBook?.name || 'Memuat kitab…'}</h2>
+                <p>{scopeBook ? `${scopeBook.total.toLocaleString('id-ID')} hadis. ` : ''}Ketik nomor hadis untuk langsung membukanya, atau teks Arab maupun terjemahan Indonesia untuk mencari hanya di kitab ini.</p>
+                <div className="sbar">
+                  <label className="sbox">
+                    {I.search}
+                    <input aria-label="Nomor atau teks hadis" className={homeText.trim() && isArabic(homeText) ? 'isar' : ''} dir={homeText.trim() && isArabic(homeText) ? 'rtl' : 'ltr'}
+                      placeholder="1 / إنما الأعمال… / niat" value={homeText} onChange={(e) => setHomeText(e.target.value)} autoFocus />
+                    <button className="go" aria-label="Cari" disabled={searching}>{searching ? <span className="spinner" /> : I.arrow}</button>
+                  </label>
+                  <button type="button" className="sq" aria-label="Unggah screenshot" onClick={pickFile}>{I.camera}</button>
+                </div>
+              </form>
+            </div>
+            <div className="card scope-tips">
+              <b>Tiga cara mencari</b>
+              <ul>
+                <li><strong>Nomor</strong>, mis. <code>1</code>, langsung membuka hadisnya.{scope === 'muslim' ? ' Gunakan nomor Fu\'ad \'Abd al-Baqi (mis. 1907).' : ''}</li>
+                <li><strong>Teks Arab</strong>, berharakat atau tidak, sepotong matan pun cukup.</li>
+                <li><strong>Terjemahan Indonesia</strong>, mis. <em>niat</em> atau <em>puasa Ramadan</em>.</li>
+              </ul>
+              <a className="linkbtn" href="/">← Cari di semua kitab</a>
+            </div>
+          </section>
+        )}
+
+        {view === 'home' && !scope && (
           <section className="view" data-view="home">
             <div className="v-hero">
               <form className="hero" onSubmit={(e) => { e.preventDefault(); if (!homeText.trim()) { toast('Isi teks Arab atau terjemahan Indonesia dulu'); return; } setText(homeText); setImage(null); setOcr({ state: 'idle' }); runSearch(homeText); }}>
                 <p className="ar-kicker">تَخْرِيجُ الحَدِيثِ</p>
                 <h2>Hadis ini ada di kitab apa? {I.sparkle}</h2>
-                <p>Unggah screenshot, atau ketik teks Arab maupun terjemahannya. Kami cari di {books.length || 10} koleksi hadis.</p>
+                <p>Unggah screenshot, atau ketik teks Arab maupun terjemahannya. Kami cari di {books.length || BOOK_COUNT} koleksi hadis.</p>
                 <div className="sbar">
                   <label className="sbox">
                     {I.search}
@@ -335,7 +383,7 @@ export default function PublicApp() {
 
             <div className="v-books" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div className="sec-h"><h2>Koleksi yang dicari</h2><button onClick={() => go('books')}>Lihat semua →</button></div>
-              <BookGrid books={books} onPick={(c) => { setPickBook(c); setNumInput(''); go('books'); }} />
+              <BookGrid books={books} onPick={openBookTab} />
               {notCovered.length > 0 && <p className="xs" style={{ margin: 0 }}>{notCovered.slice(0, 2).map((n) => n.label).join(', ')}, dan kitab lain belum tercakup.</p>}
             </div>
           </section>
@@ -384,7 +432,7 @@ export default function PublicApp() {
                 )}
               </div>
               <button className="btn primary" disabled={ocr.state === 'reading' || searching} onClick={() => runSearch(text)}>
-                {searching ? <span className="spinner" /> : I.search}Cari di {books.length || 10} kitab
+                {searching ? <span className="spinner" /> : I.search}{scope ? `Cari di ${scopeBook?.short || 'kitab ini'}` : `Cari di ${books.length || BOOK_COUNT} kitab`}
               </button>
               {image && <p className="xs" style={{ margin: 0, textAlign: 'center' }}>Gambar Anda tidak disimpan di server.</p>}
             </div>
@@ -425,7 +473,7 @@ export default function PublicApp() {
             <div className="card query"><p className={'ar' + (qIsLatin ? ' qlatin' : '')}>{query}</p><button className="linkbtn" onClick={() => { setText(query); go('read'); }}>Ubah</button></div>
             <div className="card" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, textAlign: 'center', padding: '26px 20px' }}>
               <div className="empty-ic">{I.book}</div>
-              <h1 style={{ fontSize: 22, lineHeight: 1.3 }}>Belum ditemukan di {books.length || 10} kitab ini</h1>
+              <h1 style={{ fontSize: 22, lineHeight: 1.3 }}>{scope ? `Belum ditemukan di ${scopeBook?.short || 'kitab ini'}` : `Belum ditemukan di ${books.length || BOOK_COUNT} kitab ini`}</h1>
               <p className="lead" style={{ maxWidth: 440 }}><strong style={{ color: 'var(--ink)' }}>Ini tidak berarti hadisnya palsu.</strong> Bisa jadi teks ini ada di kitab yang belum tercakup, atau diriwayatkan dengan redaksi yang jauh berbeda.</p>
             </div>
             <div className="card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -436,7 +484,7 @@ export default function PublicApp() {
                 <li>{lang === 'id' ? 'Coba cari dengan teks Arabnya — terjemahan tiap kitab berbeda redaksinya.' : 'Lihat kandidat lemah (di bawah 60%) untuk redaksi yang mirip.'}</li>
               </ol>
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div style={{ display: scope ? 'none' : 'flex', flexDirection: 'column', gap: 10 }}>
               <h2 style={{ margin: 0, fontSize: 16, fontWeight: 800 }}>Belum tercakup di cekhadisnya</h2>
               <div className="chips">{notCovered.map((m) => <span key={m.key} className="dash">{m.label}</span>)}<span className="dash">dan lainnya</span></div>
             </div>
@@ -447,21 +495,13 @@ export default function PublicApp() {
           </section>
         )}
 
-        {view === 'detail' && detail && <Detail d={detail} lang={lang} results={results} onCopy={copy} onToast={toast} onOpen={openDetail} onNav={(no) => openByNumber(detail.h.book, no, false).then(() => window.history.replaceState({ view: 'detail' }, '', `/?h=${detail.h.book}:${no}`))} />}
+        {view === 'detail' && detail && <Detail d={detail} lang={lang} results={results} onCopy={copy} onToast={toast} onOpen={openDetail} onNav={(no) => openByNumber(detail.h.book, no, false).then(() => window.history.replaceState({ view: 'detail' }, '', link(detail.h.book, no)))} />}
         {view === 'detail' && !detail && <div className="loading-row"><span className="spinner dark" />Memuat hadis…</div>}
 
         {view === 'books' && (
           <section className="view" data-view="books">
-            <p className="lead">Pilih kitab, lalu buka hadis berdasarkan nomornya.</p>
-            <BookGrid books={books} picked={pickBook} onPick={(c) => { setPickBook(c === pickBook ? '' : c); setNumInput(''); }} />
-            {pickBook && (
-              <form className="card numform" onSubmit={(e) => { e.preventDefault(); if (/^\d+(\.\d+)?$/.test(numInput.trim())) openByNumber(pickBook, numInput.trim(), true, true); else toast('Masukkan nomor hadis'); }}>
-                <b style={{ width: '100%', fontSize: 15 }}>{books.find((b) => b.code === pickBook)?.name}</b>
-                <input inputMode="decimal" aria-label="Nomor hadis" placeholder="Nomor hadis, mis. 1" value={numInput} onChange={(e) => setNumInput(e.target.value)} autoFocus />
-                <button className="btn primary">Buka {I.arrow}</button>
-                <span className="xs" style={{ width: '100%' }}>Untuk Sahih Muslim, pakai nomor Fu&apos;ad &apos;Abd al-Baqi (mis. 1907).</span>
-              </form>
-            )}
+            <p className="lead">Pilih kitab untuk membukanya di tab baru. Di sana Anda bisa membuka hadis lewat nomor, atau mencari teks Arab maupun terjemahan khusus di kitab itu.</p>
+            <BookGrid books={books} onPick={openBookTab} />
           </section>
         )}
 
@@ -491,7 +531,7 @@ export default function PublicApp() {
               <h2>Takhrij awal, dalam hitungan detik</h2>
               <p style={{ marginBottom: 0 }}>cekhadisnya memberi tahu di kitab mana sebuah teks hadis tercatat, lengkap dengan nomor, bab, dan derajat dari para muhaqqiq bila tersedia.</p>
             </div>
-            <div className="notice warn">{I.warn}<span><strong>Bukan takhrij lengkap.</strong> Cakupan hanya {books.length || 10} koleksi di bawah ini. &quot;Tidak ditemukan&quot; tidak sama dengan &quot;palsu&quot;.</span></div>
+            <div className="notice warn">{I.warn}<span><strong>Bukan takhrij lengkap.</strong> Cakupan hanya {books.length || BOOK_COUNT} koleksi di bawah ini. &quot;Tidak ditemukan&quot; tidak sama dengan &quot;palsu&quot;.</span></div>
             <div className="card" style={{ overflow: 'hidden' }}>
               {books.map((b) => <div key={b.code} className="hist" style={{ cursor: 'default' }}><span className="t">{b.name}</span><b style={{ color: 'var(--primary)' }}>{b.total.toLocaleString('id-ID')}</b></div>)}
             </div>

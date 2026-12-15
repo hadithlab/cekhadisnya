@@ -69,7 +69,7 @@ async function searchArabic(raw: string, opts: { strip?: boolean; books?: string
     results.push({ ...toPublic(r), score: s.score, label: labelOf(s.score), wStart: s.wStart, wEnd: s.wEnd, missing: s.missing, variants: s.variants });
   }
   rankResults(results, rows);
-  return { lang: 'ar' as const, query: q.qNorm, results: results.slice(0, 80) };
+  return { lang: 'ar' as const, query: q.qNorm, results: results.slice(0, books ? 200 : 80) };
 }
 
 let docCount: { n: number; at: number } | null = null;
@@ -110,7 +110,7 @@ async function searchIndonesian(raw: string, opts: { books?: string[] }) {
     results.push({ ...toPublic(r), score: s.score, label: labelOf(s.score), wStart: s.wStart, wEnd: s.wEnd, hitWords: s.hitWords, missing: s.missing.map((m) => qWords[m] || m), variants: [] as string[] });
   }
   rankResults(results, rows);
-  return { lang: 'id' as const, qWords, results: results.slice(0, 80) };
+  return { lang: 'id' as const, qWords, results: results.slice(0, books ? 200 : 80) };
 }
 
 export type SearchResponse = Awaited<ReturnType<typeof searchHadith>>;
