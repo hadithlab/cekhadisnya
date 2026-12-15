@@ -28,7 +28,7 @@ const PASTEL = ['bg1', 'bg2', 'bg3', 'bg4', 'bg5'];
 // kitab penting yang belum ada di dataset awal; otomatis hilang dari daftar bila sudah ditambahkan lewat dashboard
 const NOT_COVERED = [
   { key: 'hakim', label: 'al-Mustadrak al-Hakim' }, { key: 'ibnhibban', label: 'Shahih Ibnu Hibban' }, { key: 'ibnkhuzaimah', label: 'Shahih Ibnu Khuzaimah' },
-  { key: 'baihaqi', label: 'Sunan al-Baihaqi' }, { key: 'thabarani', label: "Mu'jam ath-Thabarani" },
+  { key: 'baihaqi', label: 'Sunan al-Baihaqi' }, { key: 'thabarani', label: "al-Mu'jam al-Kabir ath-Thabarani" },
 ];
 interface Recent { q: string; at: number; n: number }
 const isArabic = (s: string) => (s.match(/[؀-ۿ]/g) || []).length >= (s.match(/[A-Za-z]/g) || []).length;
@@ -146,7 +146,13 @@ export default function PublicApp() {
   useEffect(() => {
     setIsTouch(window.matchMedia('(pointer: coarse)').matches);
     try { setRecent(JSON.parse(localStorage.getItem('ih_recent') || '[]')); } catch { /* penyimpanan tidak tersedia */ }
-    fetch('/api/books').then((r) => r.json()).then((d) => { setBooks(d.books || []); setOcrReady(!!d.ocr); }).catch(() => {});
+    // daftar kitab: tampilkan salinan terakhir dulu (instan), lalu perbarui dari server
+    try { const c = JSON.parse(localStorage.getItem('ih_books') || 'null'); if (c?.books?.length) { setBooks(c.books); setOcrReady(!!c.ocr); } } catch { /* abaikan */ }
+    fetch('/api/books').then((r) => r.json()).then((d) => {
+      if (!d.books?.length) return;
+      setBooks(d.books); setOcrReady(!!d.ocr);
+      try { localStorage.setItem('ih_books', JSON.stringify({ books: d.books, ocr: !!d.ocr })); } catch { /* abaikan */ }
+    }).catch(() => {});
     window.history.replaceState({ view: 'home' }, '', window.location.href);
     const onPop = (e: PopStateEvent) => setView((e.state?.view as View) || 'home');
     window.addEventListener('popstate', onPop);
@@ -259,7 +265,8 @@ export default function PublicApp() {
   const back = () => window.history.back();
   const home = () => { setView('home'); window.history.pushState({ view: 'home' }, '', '/'); window.scrollTo(0, 0); };
 
-  const notCovered = NOT_COVERED.filter((n) => !books.some((b) => b.code.includes(n.key) || b.name.toLowerCase().includes(n.key)));
+  // hanya dihitung setelah daftar kitab termuat, agar tidak sempat menampilkan kitab yang sebenarnya sudah ada
+  const notCovered = books.length ? NOT_COVERED.filter((n) => !books.some((b) => b.code.includes(n.key) || b.name.toLowerCase().includes(n.key))) : [];
   const qIsLatin = query && !isArabic(query);
   const textIsLatin = !!text.trim() && !isArabic(text);
 
@@ -651,13 +658,13 @@ function Detail({ d, lang, results, onCopy, onToast, onOpen, onNav }: {
             <span className="arname">{h.bookAr}</span>
             <div className="k">{h.bookName}</div>
             <div className="no"><small>No.</small>{h.no}</div>
-            <button className="dshare" onClick={() => setSharing(true)} aria-label="Bagikan hadis ini sebagai gambar">{I.share}Bagikan</button>
             <div className="s">{h.section || '—'}</div>
             <div className="pillrow">
               {!!h.sectionNo && <span className="pill">Kitab ke-{h.sectionNo}{h.inSectionNo != null ? `, hadis ke-${h.inSectionNo}` : ''}</span>}
               {h.altNo && <span className="pill">{h.altNo}</span>}
               {r && <span className="pill">{lang === 'id' ? 'Relevansi' : 'Kecocokan'} {Math.round(r.score * 100)}%</span>}
             </div>
+            <button className="dshare" onClick={() => setSharing(true)} aria-label="Bagikan hadis ini sebagai gambar">{I.share}Bagikan sebagai gambar</button>
           </div>
           <div className="card" style={{ padding: '18px 18px', display: 'flex', flexDirection: 'column', gap: 10 }}>
             <span className="label">Teks Arab</span>

@@ -255,7 +255,7 @@ ol.tips{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;fo
 .formcol,.listcol,.dmain,.dside,.side{display:flex;flex-direction:column;gap:18px}
 
 /* ---------- bagikan hadis ---------- */
-.dshare{position:absolute;bottom:16px;right:16px;z-index:2;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;border:0;background:rgba(255,255,255,.22);color:#fff;font:600 13px 'Plus Jakarta Sans',system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(6px)}
+.dshare{position:relative;z-index:2;margin-top:14px;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;border:0;background:rgba(255,255,255,.22);color:#fff;font:600 13px 'Plus Jakarta Sans',system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(6px)}
 .dshare:hover{background:rgba(255,255,255,.32)}
 .share-back{position:fixed;inset:0;z-index:50;background:rgba(20,30,22,.45);display:flex;align-items:flex-end;justify-content:center;animation:fadein .15s ease}
 @keyframes fadein{from{opacity:0}to{opacity:1}}

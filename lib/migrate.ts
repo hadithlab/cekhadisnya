@@ -1,18 +1,27 @@
 import { sql } from './db';
 import { SCHEMA_SQL } from './schema-sql.mjs';
 
-// Pembaruan skema otomatis: db/schema.sql aman dijalankan berulang (CREATE … IF NOT EXISTS, ADD COLUMN IF NOT EXISTS),
-// jadi basis data yang dibuat versi lama otomatis mendapat kolom/indeks baru tanpa perlu membuka /setup lagi.
-// Dijalankan sekali per proses server; bila gagal (mis. tabel belum ada), dicoba lagi pada permintaan berikutnya.
+// Pembaruan skema otomatis untuk basis data yang dibuat versi lama.
+// Pertama hanya MEMERIKSA (cepat, tanpa kunci) apakah kolom-kolom baru sudah ada; db/schema.sql (aman diulang)
+// baru dijalankan bila ada yang kurang — jadi ALTER TABLE tidak dijalankan di setiap server menyala.
+const REQUIRED: [string, string][] = [['hadiths', 'id_machine'], ['hadiths', 'text_key'], ['hadiths', 'tsv_ar']];
 let done: Promise<void> | null = null;
 
 export function ensureSchema(): Promise<void> {
   if (!done) {
     done = (async () => {
-      const [t] = await sql<{ ok: boolean }[]>`select to_regclass('public.hadiths') is not null as ok`;
-      if (!t?.ok) throw new Error('belum ada tabel');        // basis data baru: biarkan /setup yang membuat
-      await sql.unsafe(SCHEMA_SQL);
-    })().catch((e) => { done = null; if (!/belum ada tabel/.test(String(e?.message))) console.error('ensureSchema', e); });
+      const rows = await sql<{ table_name: string; column_name: string }[]>`
+        select table_name, column_name from information_schema.columns
+        where table_schema = 'public' and table_name = 'hadiths'`;
+      if (!rows.length) return;                              // basis data baru: biarkan /setup yang membuat
+      const have = new Set(rows.map((r) => `${r.table_name}.${r.column_name}`));
+      if (REQUIRED.every(([t, c]) => have.has(`${t}.${c}`))) return;
+      // jangan menahan permintaan lain terlalu lama bila tabel sedang sibuk
+      await sql.begin(async (tx) => {
+        await tx.unsafe(`set local lock_timeout = '5s'`);
+        await tx.unsafe(SCHEMA_SQL);
+      });
+    })().catch((e) => { done = null; console.error('ensureSchema', e); });
   }
   return done;
 }
