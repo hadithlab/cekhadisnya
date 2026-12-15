@@ -4,7 +4,10 @@ import { normalizeArabic, arabicKeys } from './text/arabic.mjs';
 import { normalizeIndo } from './text/indo.mjs';
 
 /** Pastikan permintaan berasal dari pengguna dashboard. Mengembalikan User atau Response galat. */
+import { ensureSchema } from './migrate';
+
 export async function guard(req: Request, opts: { admin?: boolean } = {}): Promise<User | Response> {
+  await ensureSchema();
   if (req.method !== 'GET' && !sameOrigin(req)) return fail('Permintaan ditolak (asal tidak dikenal).', 403);
   const u = await currentUser();
   if (!u) return fail('Sesi berakhir. Silakan masuk lagi.', 401);

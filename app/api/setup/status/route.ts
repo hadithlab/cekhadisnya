@@ -2,10 +2,12 @@ import { sql, hasDbUrl } from '@/lib/db';
 import { hasUsers } from '@/lib/setup';
 import { ocrProvider } from '@/lib/ocr';
 import { json } from '@/lib/http';
+import { ensureSchema } from '@/lib/migrate';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
+  await ensureSchema();
   if (!hasDbUrl()) return json({ db: 'missing' });
   let schema = false;
   try { await sql`select 1`; } catch (e) { return json({ db: 'error', message: (e as Error).message.slice(0, 200) }); }

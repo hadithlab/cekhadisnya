@@ -1,10 +1,12 @@
 import { sql } from '@/lib/db';
 import { HADITH_COLS, HADITH_FROM, toPublic, type HadithRow } from '@/lib/hadith';
 import { json, fail } from '@/lib/http';
+import { ensureSchema } from '@/lib/migrate';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: Request, ctx: { params: Promise<{ book: string; no: string }> }) {
+  await ensureSchema();
   const { book, no } = await ctx.params;
   if (!/^[a-z0-9_-]{1,40}$/.test(book) || !/^\d+(\.\d+)?$/.test(no)) return fail('Alamat hadis tidak valid.', 404);
   // ?nomor=tampil → cari berdasarkan nomor yang ditampilkan (nomor Arab, mis. Muslim 1907), lalu nomor dataset

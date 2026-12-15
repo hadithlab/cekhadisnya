@@ -1,10 +1,12 @@
 import { searchHadith } from '@/lib/search';
 import { rateLimit } from '@/lib/ratelimit';
 import { json, fail, clientIp } from '@/lib/http';
+import { ensureSchema } from '@/lib/migrate';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: Request) {
+  await ensureSchema();
   let body: { text?: string; strip?: boolean; books?: string[] };
   try { body = await req.json(); } catch { return fail('Format permintaan tidak valid.'); }
   const text = String(body.text || '').trim();
